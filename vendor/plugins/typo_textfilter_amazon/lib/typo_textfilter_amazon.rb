@@ -25,17 +25,25 @@ class Typo
 
       def self.help_text
         %{
-You can use `<typo:amazon>` to reference Amazon products. Example:
+Cite a book by ISBN. No Amazon Associates account is needed — covers come from
+Open Library, and links are emitted untagged unless you configure an Associates
+ID on the Cited Books sidebar.
 
-    <typo:amazon asin="0596516177" title="The Ruby Programming Language">Check out this book!</typo:amazon>
+    <typo:amazon isbn="0596516177" title="The Ruby Programming Language">Check out this book!</typo:amazon>
 
-This will create a link to the Amazon product and make it available to the Amazon sidebar with the book title.
+Either ISBN-10 or ISBN-13 works, with or without hyphens:
 
-You can also just include Amazon URLs in your content and they will be automatically detected:
+    <typo:amazon isbn="978-0-596-51617-8" title="The Ruby Programming Language" />
+
+`asin` is accepted as a synonym for `isbn`, so existing posts keep working. For
+most books the two are the same string.
+
+Amazon URLs in your content are still detected automatically:
 
     Check out this book: https://www.amazon.com/dp/0596516177
 
-The ASIN is the 10-character product identifier found in Amazon URLs.
+Kindle and Audible editions (identifiers starting with "B0") are not books in
+Open Library, so they link correctly but show a placeholder instead of a cover.
 }
       end
 
@@ -47,8 +55,12 @@ The ASIN is the 10-character product identifier found in Amazon URLs.
         # Then scan for Amazon URLs and extract ASINs
         if content
           text.scan(AMAZON_URL_REGEX).each do |match|
-            title_slug, asin = match
-            next unless asin
+            title_slug, raw_asin = match
+            next unless raw_asin
+
+            # Canonicalize so a URL emitted by our own macro above does not
+            # register as a second, untitled citation of the same book.
+            asin = BookRef.canonical(raw_asin)
 
             content.whiteboard[:amazon_products] ||= {}
             unless content.whiteboard[:amazon_products][asin]
@@ -65,29 +77,40 @@ The ASIN is the 10-character product identifier found in Amazon URLs.
         text
       end
 
-      def self.macrofilter(blog, content, attrib, params, text = "")
-        asin = attrib['asin']
-        return text if asin.blank?
+      def self.macrofilter(_blog, content, attrib, _params, text = '')
+        identifier = BookRef.canonical(attrib['isbn'] || attrib['asin'])
+        return text if identifier.empty?
 
         title = attrib['title']
 
-        # Store ASIN and title in whiteboard for Amazon sidebar
         if content
           content.whiteboard[:amazon_products] ||= {}
-          content.whiteboard[:amazon_products][asin] = { title: title }
+          content.whiteboard[:amazon_products][identifier] = { title: title }
         end
 
-        # Generate link to Amazon product - use associate_id from Amazon sidebar config
-        amazon_sidebar = Sidebar.where(type: 'AmazonSidebar').first
-        associate_id = amazon_sidebar&.config&.dig('associate_id') || 'justasummary-20'
-        url = "https://www.amazon.com/dp/#{asin}?tag=#{associate_id}"
+        url = BookRef.buy_url(identifier, target: link_target, associate_id: associate_id)
+        display = text.presence || title.presence || identifier
 
-        if text.present?
-          %{<a href="#{url}" class="amazon-product" rel="nofollow">#{text}</a>}
-        else
-          display = title.present? ? title : "Amazon Product #{asin}"
-          %{<a href="#{url}" class="amazon-product" rel="nofollow">#{display}</a>}
-        end
+        return display unless url
+
+        %(<a href="#{url}" class="amazon-product" rel="nofollow">#{display}</a>)
+      end
+
+      # Link settings live on the sidebar so the macro and the sidebar agree on
+      # where a citation points. Both are optional: with no sidebar configured,
+      # links go to Amazon untagged.
+      def self.sidebar_config
+        Sidebar.where(type: 'AmazonSidebar').first&.config || {}
+      rescue StandardError
+        {}
+      end
+
+      def self.link_target
+        sidebar_config['link_target'].presence || 'amazon'
+      end
+
+      def self.associate_id
+        sidebar_config['associate_id']
       end
     end
   end

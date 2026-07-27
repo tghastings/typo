@@ -48,18 +48,70 @@ fi
 
 # Run database setup
 echo "Running database setup..."
-# Check if blogs table exists (core table), if not, setup database
-if ! bundle exec rails runner "exit(Blog.table_exists? ? 0 : 1)" 2>/dev/null; then
-    echo "Database tables missing, setting up database..."
-    DISABLE_DATABASE_ENVIRONMENT_CHECK=1 bundle exec rails db:schema:load db:seed
+
+# Probe the database in three distinguishable states rather than one boolean.
+#
+# The previous version asked a single yes/no question and swallowed stderr, so a
+# container that failed to boot for ANY reason -- a syntax error in a model, a
+# missing gem, an unreadable volume -- was indistinguishable from "this database
+# is new". The remedy it then applied was db:schema:load, which drops and
+# recreates every table. A transient boot fault would silently destroy the blog.
+#
+# Exit status now means "did the app boot and reach the database", and the
+# printed token means "what state is the schema in". They are separate questions
+# and must not be collapsed.
+#
+# Note the `if` wrapper. This script runs under `set -e`, and a bare
+# `probe_output=$(...)` assignment inherits the command's exit status, so a
+# failing probe would abort the script instantly -- before the handler below
+# could explain why. Command substitution inside an `if` condition is exempt.
+if probe_output=$(bundle exec rails runner '
+  conn  = ActiveRecord::Base.connection
+  other = (conn.tables - %w[schema_migrations ar_internal_metadata]).size
+  print(conn.table_exists?("blogs") ? "READY" : (other.zero? ? "EMPTY" : "PARTIAL"))
+' 2>&1); then
+    probe_status=0
 else
-    echo "Running migrations..."
-    bundle exec rails db:migrate
+    probe_status=$?
 fi
 
-# Seed database if empty
-if bundle exec rails runner "exit(Blog.count == 0 ? 0 : 1)" 2>/dev/null; then
-    echo "Seeding database..."
+if [ $probe_status -ne 0 ]; then
+    echo "FATAL: the application could not boot or could not reach its database." >&2
+    echo "Refusing to modify the database, because a boot failure is not evidence" >&2
+    echo "that the database is empty. Nothing has been changed." >&2
+    echo "--- error from the probe ---" >&2
+    echo "$probe_output" >&2
+    exit 1
+fi
+
+case "$probe_output" in
+    *READY*)
+        echo "Existing database detected. Running migrations..."
+        bundle exec rails db:migrate
+        ;;
+    *EMPTY*)
+        # Only reached when the app booted cleanly AND the database holds no
+        # tables of its own, so there is provably nothing here to destroy.
+        echo "Database is empty. Loading schema and seeding..."
+        DISABLE_DATABASE_ENVIRONMENT_CHECK=1 bundle exec rails db:schema:load
+        bundle exec rails db:seed
+        ;;
+    *PARTIAL*)
+        echo "FATAL: the database has tables but no 'blogs' table." >&2
+        echo "This is a half-initialised or foreign database. Loading the schema" >&2
+        echo "would destroy whatever is in it, so this is being left alone." >&2
+        echo "Inspect it, then either restore a backup or start from an empty volume." >&2
+        exit 1
+        ;;
+    *)
+        echo "FATAL: unrecognised probe result: ${probe_output}" >&2
+        exit 1
+        ;;
+esac
+
+# Seed only a schema-loaded but contentless database. Never destructive.
+if bundle exec rails runner 'exit(Blog.count.zero? ? 0 : 1)'; then
+    echo "No blog record found. Seeding..."
     bundle exec rails db:seed || true
 fi
 
