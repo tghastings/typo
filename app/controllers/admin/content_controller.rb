@@ -2,8 +2,6 @@
 
 require 'base64'
 
-module Admin; end
-
 module Admin
   class ContentController < Admin::BaseController
     # Simple struct for preview content with a whiteboard attribute

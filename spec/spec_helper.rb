@@ -160,111 +160,6 @@ RSpec.configure do |config|
   # Infer spec type from file location
   config.infer_spec_type_from_file_location!
 
-  # Enable Nokogiri-based selector matchers for controller and view specs
-  config.include(Module.new do
-    require 'nokogiri'
-
-    def page
-      if defined?(response)
-        @page ||= Nokogiri::HTML(response.body)
-      elsif defined?(rendered)
-        @page ||= Nokogiri::HTML(rendered)
-      end
-    end
-
-    # Override have_selector to work with controller response or view rendered using Nokogiri
-    def have_selector(*args)
-      selector = args[0]
-      options = args[1] || {}
-
-      RSpec::Matchers.define :have_selector_in_response do |css_selector, opts|
-        match do |target|
-          # Handle both controller response and view rendered
-          html = if target.respond_to?(:body)
-                   target.body
-                 elsif target.is_a?(String)
-                   target
-                 elsif defined?(rendered)
-                   rendered
-                 elsif defined?(response)
-                   response.body
-                 else
-                   target.to_s
-                 end
-
-          doc = Nokogiri::HTML(html)
-          elements = doc.css(css_selector)
-
-          return false if elements.empty?
-
-          # Check :content option if provided
-          if opts[:content]
-            elements.any? { |el| el.text.include?(opts[:content]) }
-          elsif opts[:href]
-            elements.any? { |el| el[:href] == opts[:href] }
-          else
-            true
-          end
-        end
-
-        failure_message do |_target|
-          if opts[:content]
-            "expected to find css #{css_selector.inspect} with content #{opts[:content].inspect} but there were no matches"
-          elsif opts[:href]
-            "expected to find css #{css_selector.inspect} with href #{opts[:href].inspect} but there were no matches"
-          else
-            "expected to find css #{css_selector.inspect} but there were no matches"
-          end
-        end
-      end
-      have_selector_in_response(selector, options)
-    end
-
-    # Backward compatibility: be_success -> be_successful
-    RSpec::Matchers.define :be_success do
-      match(&:successful?)
-    end
-  end, type: :controller)
-
-  # Include the same matcher for view specs
-  config.include(Module.new do
-    require 'nokogiri'
-
-    def have_selector(*args)
-      selector = args[0]
-      options = args[1] || {}
-
-      RSpec::Matchers.define :have_selector_in_view do |css_selector, opts|
-        match do |target|
-          html = target.is_a?(String) ? target : rendered
-          doc = Nokogiri::HTML(html)
-          elements = doc.css(css_selector)
-
-          return false if elements.empty?
-
-          if opts[:content]
-            elements.any? { |el| el.text.include?(opts[:content]) }
-          elsif opts[:href]
-            elements.any? { |el| el[:href] == opts[:href] }
-          else
-            true
-          end
-        end
-
-        failure_message do |_target|
-          if opts[:content]
-            "expected to find css #{css_selector.inspect} with content #{opts[:content].inspect} but there were no matches"
-          elsif opts[:href]
-            "expected to find css #{css_selector.inspect} with href #{opts[:href].inspect} but there were no matches"
-          else
-            "expected to find css #{css_selector.inspect} but there were no matches"
-          end
-        end
-      end
-      have_selector_in_view(selector, options)
-    end
-  end, type: :view)
-
   # Backward compatibility: mock -> double
   config.include(Module.new do
     def mock(*, &)
@@ -419,7 +314,7 @@ end
 
 def create_file_in_spec_public_cache_directory(file)
   file_path = path_for_file_in_spec_public_cache_directory(file)
-  File.open(file_path, 'a').close
+  FileUtils.touch(file_path)
   file_path
 end
 

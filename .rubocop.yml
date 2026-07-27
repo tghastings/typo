@@ -20,6 +20,32 @@ AllCops:
 Style/ClassAndModuleChildren:
   Enabled: false
 
+# OneClassPerFile is left ON so new code is still held to it. The exclusions
+# below are files where co-locating definitions is load-bearing, not untidy:
+#   - monkeypatches must reopen the class they extend (Object, ActiveRecord)
+#   - the text filter hierarchy drives TextFilterPlugin.inherited, which builds
+#     @@filter_map; splitting it changes registration order
+#   - app/apis and action_web_service are legacy, and already excluded from
+#     Zeitwerk in config/application.rb
+# Adding a file here should require the same justification.
+#
+# inherit_mode is required: a cop-level Exclude REPLACES the cop's defaults
+# rather than adding to them, and this cop ships excluding spec/ and test/.
+# Without the merge, listing anything here silently re-enables it across the
+# whole test suite.
+Style/OneClassPerFile:
+  inherit_mode:
+    merge:
+      - Exclude
+  Exclude:
+    - 'app/apis/**/*'
+    - 'app/models/content.rb'
+    - 'config/initializers/calendar_date_select.rb'
+    - 'lib/action_web_service/**/*'
+    - 'lib/bare_migration.rb'
+    - 'lib/spam_protection.rb'
+    - 'lib/text_filter_plugin.rb'
+
 # Metrics - These require significant refactoring, disabled for now
 Metrics/BlockLength:
   Enabled: false

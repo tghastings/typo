@@ -30,7 +30,7 @@ module TypoPlugins
       class << self
         def available_plugins(kind = nil)
           return @@registered.inspect unless kind
-          raise ArgumentError, "#{kind} is not part of available plugins targets (#{KINDS.map(&:to_s).join(',')})" unless KINDS.include?(kind)
+          raise ArgumentError, "#{kind} is not part of available plugins targets (#{KINDS.join(',')})" unless KINDS.include?(kind)
 
           @@registered ? @@registered[kind] : nil
         end
@@ -38,7 +38,7 @@ module TypoPlugins
         def register(klass)
           unless KINDS.include?(klass.kind)
             raise ArgumentError,
-                  "#{klass.kind} is not part of available plugins targets (#{KINDS.map(&:to_s).join(',')})"
+                  "#{klass.kind} is not part of available plugins targets (#{KINDS.join(',')})"
           end
 
           @@registered[klass.kind] ||= []
@@ -69,7 +69,7 @@ module TypoPlugins
     def initialize(h = {})
       h = h.dup
       kind = h.delete(:kind)
-      raise ArgumentError, "#{kind} is not part of available plugins targets (#{KINDS.map(&:to_s).join(',')})" unless KINDS.include?(kind)
+      raise ArgumentError, "#{kind} is not part of available plugins targets (#{KINDS.join(',')})" unless KINDS.include?(kind)
 
       @kind = kind
       return if h.empty?
