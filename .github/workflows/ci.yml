@@ -19,8 +19,10 @@ jobs:
           ruby-version: '3.3'
           bundler-cache: true
 
+      # Pinned: an unpinned install fails the build whenever RuboCop ships new cops.
+      # Bump deliberately, fixing the new offenses in the same change.
       - name: Install RuboCop
-        run: gem install rubocop rubocop-rails rubocop-rspec
+        run: gem install rubocop:1.93.0 rubocop-rails:2.38.0 rubocop-rspec:3.11.0
 
       - name: Run RuboCop
         run: rubocop --format github
