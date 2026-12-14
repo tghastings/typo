@@ -257,6 +257,16 @@ RSpec.describe 'Admin Content', type: :request do
       post "/admin/content/destroy/#{article.id}"
       expect(response).to redirect_to('/admin/content')
     end
+
+    it "removes the article's comments, ham and spam alike, and leaves other articles' comments alone" do
+      doomed = [create(:comment, article: article), create(:spam_comment, article: article)]
+      survivor = create(:comment, article: create(:article, user: admin))
+
+      post "/admin/content/destroy/#{article.id}"
+
+      expect(Feedback.where(id: doomed.map(&:id))).to be_empty
+      expect(Feedback.exists?(survivor.id)).to be(true)
+    end
   end
 
   describe 'POST /admin/content/autosave' do

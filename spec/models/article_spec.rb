@@ -459,4 +459,25 @@ RSpec.describe Article, type: :model do
       expect(article.state).to be_present
     end
   end
+
+  # The XML-RPC delete APIs call Article.destroy(id), so this covers them as well as the admin UI.
+  describe 'destroying an article' do
+    let(:article) { create(:article) }
+
+    it 'removes every comment on it, whatever its spam classification' do
+      ids = %w[ham presumed_ham spam presumed_spam].map { |state| create(:comment, article: article, state: state).id }
+
+      described_class.destroy(article.id)
+
+      expect(Feedback.where(id: ids)).to be_empty
+    end
+
+    it 'removes its trackbacks' do
+      trackback = create(:trackback, article: article)
+
+      described_class.destroy(article.id)
+
+      expect(Feedback.exists?(trackback.id)).to be(false)
+    end
+  end
 end
