@@ -1,4 +1,4 @@
-<tr id="<%= dom_id(comment, :feedback) %>">
+<tr id="feedback_<%= comment.id %>">
   <% if comment.state.to_s.downcase == 'spam' %>
     <%= render 'admin/feedback/spam', comment: comment %>
   <% else %>
