@@ -21,10 +21,10 @@ follow it, and do not cite it as current. Same for `metrics/overview.md` and
 ## Commands
 
 ```bash
-bundle exec rspec                      # 822 examples · ~30s · must stay at 0 failures
+bundle exec rspec                      # 844 examples · ~30s · must stay at 0 failures
 bundle exec rspec spec/models          # narrow while iterating
 RAILS_ENV=test bundle exec rake db:test:prepare   # after any schema change
-rubocop                                # lint — see "CI is red" below
+rubocop _1.93.0_                       # lint — match the version CI pins, see "CI" below
 bundle exec rails server               # dev server
 bundle exec rails db:schema:load db:seed          # fresh dev database
 ```
@@ -106,12 +106,19 @@ Verified against the running application, not inferred:
    `Object.prototype` before Stimulus boots. This is the most fragile seam in the app —
    change admin JS load order carefully.
 
-## CI is red
+## CI
 
-`.github/workflows/ci.yml` installs the latest RuboCop, which now reports **24 offenses**
-the pinned `.rubocop.yml` does not account for (mostly `Style/OneClassPerFile`). Lint fails
-on every push until either the config is updated or the offenses are fixed. Tests and the
-security job are green.
+`.github/workflows/ci.yml` runs Lint, Tests, and Security Scan. RuboCop is **pinned** in the
+workflow (`rubocop:1.93.0`, with `rubocop-rails`/`rubocop-rspec`); it is not in the Gemfile.
+Run that same version locally. An unpinned install is what kept CI red before: each RuboCop
+release adds cops, and new offenses appeared without any code change. Bump the pin
+deliberately and fix the new offenses in the same change.
+
+Do not run `rubocop -A` blindly. Autocorrect in 92097b4c added `frozen_string_literal`
+(breaking string `<<` in the feedback filters) and "fixed" a `Naming/MemoizedInstanceVariableName`
+offense by renaming the variable being assigned. Both shipped as production 500s.
+
+The security job is green but cannot fail — see below.
 
 ## How the standard lands in this repo
 
