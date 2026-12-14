@@ -16,5 +16,5 @@
 </td>
 
 <% if controller.action_name == 'index' %>
-<td><%= link_to comment.article.title, "/admin/feedback/article/#{comment.article_id}" %></td>
+<td><%= comment.article ? link_to(comment.article.title, "/admin/feedback/article/#{comment.article_id}") : _('(article deleted)') %></td>
 <% end %>

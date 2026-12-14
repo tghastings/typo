@@ -4,60 +4,43 @@ module Admin
   class FeedbackController < Admin::BaseController
     cache_sweeper :blog_sweeper
 
+    STATE_FILTERS = %w[ham spam presumed_ham presumed_spam].freeze
+
     def index
-      conditions = ['1 = 1', {}]
+      scope = Feedback.all
 
       if params[:search]
-        conditions.first << ' and (url like :pattern or author like :pattern or title like :pattern or ip like :pattern or email like :pattern)'
-        conditions.last.merge!(pattern: "%#{params[:search]}%")
+        pattern = "%#{Feedback.sanitize_sql_like(params[:search])}%"
+        scope = scope.where('url like :pattern or author like :pattern or title like :pattern ' \
+                            'or ip like :pattern or email like :pattern', pattern: pattern)
       end
 
-      if params[:published] == 'f'
-        conditions.first << ' and (published = :published)'
-        conditions.last.merge!(published: false)
-      end
-
-      if params[:confirmed] == 'f'
-        conditions.first << ' AND (status_confirmed = :status_confirmed)'
-        conditions.last.merge!(status_confirmed: false)
-      end
-
-      if params[:ham] == 'f'
-        conditions.first << ' AND state = :state '
-        conditions.last.merge!(state: 'ham')
-      end
-
-      if params[:spam] == 'f'
-        conditions.first << ' AND state = :state '
-        conditions.last.merge!(state: 'spam')
-      end
-
-      if params[:presumed_ham] == 'f'
-        conditions.first << ' AND state = :state '
-        conditions.last.merge!(state: 'presumed_ham')
-      end
-
-      if params[:presumed_spam] == 'f'
-        conditions.first << ' AND state = :state '
-        conditions.last.merge!(state: 'presumed_spam')
-      end
+      scope = scope.where(published: false) if params[:published] == 'f'
+      scope = scope.where(status_confirmed: false) if params[:confirmed] == 'f'
+      STATE_FILTERS.each { |state| scope = scope.where(state: state) if params[state] == 'f' }
 
       # no need params[:page] if empty of == 0, there are a crash otherwise
       params.delete(:page) if params[:page].blank? || params[:page] == '0'
-      @feedback = Feedback.where(conditions).order('feedback.created_at desc').page(params[:page]).per(this_blog.admin_display_elements)
+      @feedback = scope.order('feedback.created_at desc').page(params[:page]).per(this_blog.admin_display_elements)
     end
 
     def article
       @article = Article.find(params[:id])
-      @feedback = @article.comments.ham if params[:ham] && params[:spam].blank?
-      @feedback = @article.comments.spam if params[:spam] && params[:ham].blank?
-      @article ||= @article.comments
+      @feedback = if params[:ham] && params[:spam].blank?
+                    @article.comments.ham
+                  elsif params[:spam] && params[:ham].blank?
+                    @article.comments.spam
+                  else
+                    @article.comments
+                  end
     end
 
     def destroy
       @record = Feedback.find params[:id]
+      article = @record.article
 
-      return redirect_to controller: 'admin/feedback', action: :index if @record.article.user_id != current_user.id && !current_user.admin?
+      # An orphaned comment has no owner to match, so only an admin may delete it.
+      return redirect_to action: :index unless current_user.admin? || article&.user_id == current_user.id
 
       return render 'admin/shared/destroy' unless request.post?
 
@@ -67,7 +50,9 @@ module Admin
       rescue ActiveRecord::RecordNotFound
         flash[:notice] = _('Not found')
       end
-      redirect_to action: 'article', id: @record.article.id
+      return redirect_to action: :index unless article
+
+      redirect_to action: 'article', id: article.id
     end
 
     def create
@@ -108,8 +93,6 @@ module Admin
     end
 
     def change_state
-      return unless request.xhr?
-
       feedback = Feedback.find(params[:id])
       if feedback.state.to_s.downcase == 'spam'
         feedback.mark_as_ham!
@@ -117,7 +100,7 @@ module Admin
         feedback.mark_as_spam!
       end
 
-      # Check if client specifically requested turbo-stream format
+      # The row links are Turbo links, which send no X-Requested-With header.
       if request.accepts.any? { |type| type.to_s.include?('turbo-stream') }
         template = feedback.state.to_s.downcase == 'spam' ? 'spam' : 'ham'
         render turbo_stream: turbo_stream.replace(
@@ -125,6 +108,8 @@ module Admin
           partial: 'admin/feedback/feedback_row',
           locals: { comment: feedback, template: template }
         )
+      elsif !request.xhr?
+        redirect_to action: :index
       elsif params[:context] == 'listing'
         # Return JSON for legacy XHR requests
         html = render_to_string(
@@ -235,7 +220,8 @@ module Admin
 
     def flush_cache
       @unexpired = false
-      PageCache.sweep_all
+      # Bare PageCache resolves to ActionController::Caching::Pages::PageCache here.
+      ::PageCache.sweep_all
     end
   end
 end

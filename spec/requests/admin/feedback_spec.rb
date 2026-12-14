@@ -44,29 +44,6 @@ RSpec.describe 'Admin Feedback', type: :request do
     end
   end
 
-  describe 'GET /admin/feedback with state filter' do
-    before do
-      login_as_admin
-      create(:comment, article: article, state: 'ham')
-      create(:spam_comment, article: article, state: 'spam')
-    end
-
-    it 'filters by ham' do
-      get '/admin/feedback', params: { state: 'ham' }
-      expect(response).to have_http_status(:success)
-    end
-
-    it 'filters by spam' do
-      get '/admin/feedback', params: { state: 'spam' }
-      expect(response).to have_http_status(:success)
-    end
-
-    it 'filters by presumed_ham' do
-      get '/admin/feedback', params: { state: 'presumed_ham' }
-      expect(response).to have_http_status(:success)
-    end
-  end
-
   describe 'GET /admin/feedback/article/:id' do
     before { login_as_admin }
 
@@ -312,6 +289,191 @@ RSpec.describe 'Admin Feedback', type: :request do
         article_id: article.id
       }
       expect(response).to redirect_to(action: 'article', id: article.id.to_s, confirmed: nil, published: nil)
+    end
+  end
+
+  # The examples above hand-build their params. These send what the admin views
+  # actually render and submit, which is where each of these bugs lived.
+  describe 'managing comments through the admin UI' do
+    let!(:hammy)  { create(:comment, article: article, author: 'Hammy', body: 'Nice post', state: 'ham') }
+    let!(:spammy) { create(:spam_comment, article: article, author: 'Spammy', body: 'buy pills') }
+    let!(:maybe)  { create(:comment, article: article, author: 'Maybe', body: 'hmm', state: 'presumed_ham') }
+
+    let(:turbo_headers) { { 'Accept' => 'text/vnd.turbo-stream.html, text/html, application/xhtml+xml' } }
+
+    def html_doc
+      Nokogiri::HTML(response.body)
+    end
+
+    def row_id_for(comment)
+      checkbox = html_doc.at_css("input[name='feedback_check[#{comment.id}]']")
+      checkbox && checkbox.ancestors('tr').first['id']
+    end
+
+    context 'as an admin' do
+      before { login_as_admin }
+
+      describe 'the filter tabs and search box' do
+        {
+          'Ham' => [{ ham: 'f' }, %w[Hammy], %w[Spammy Maybe]],
+          'Spam' => [{ spam: 'f' }, %w[Spammy], %w[Hammy Maybe]],
+          'Presumed ham' => [{ presumed_ham: 'f' }, %w[Maybe], %w[Hammy Spammy]],
+          'Presumed spam' => [{ published: 'f' }, %w[Spammy], %w[Hammy Maybe]],
+          'Unapproved comments' => [{ confirmed: 'f' }, %w[Maybe], %w[Hammy Spammy]],
+          'search by author' => [{ search: 'Spamm' }, %w[Spammy], %w[Hammy Maybe]]
+        }.each do |label, (params, shown, hidden)|
+          it "#{label} lists only the matching comments" do
+            get '/admin/feedback', params: params
+            expect(response).to have_http_status(:ok)
+            expect(response.body).to include(*shown)
+            expect(response.body).not_to include(*hidden)
+          end
+        end
+
+        it 'a blank search, as the list form resubmits, lists everything' do
+          get '/admin/feedback', params: { search: '', page: '' }
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include('Hammy', 'Spammy', 'Maybe')
+        end
+
+        it 'a search that matches nothing lists nothing' do
+          get '/admin/feedback', params: { search: 'no-such-text' }
+          expect(response).to have_http_status(:ok)
+          expect(response.body).not_to include('Hammy', 'Spammy', 'Maybe')
+        end
+      end
+
+      describe 'the row actions' do
+        it 'are clickable links, not escaped markup' do
+          get '/admin/feedback'
+          row = html_doc.at_css("##{row_id_for(hammy)}")
+          expect(row.css('a').map { |a| a.text.strip }).to include('Edit', 'Delete', 'Show conversation', 'Flag as spam')
+          expect(row.at_css("a[href='/admin/feedback/edit/#{hammy.id}']")).to be_present
+          expect(response.body).not_to include('&lt;a href=')
+        end
+      end
+
+      describe 'bulk actions on the feedback list' do
+        { 'Mark Checked Items as Ham' => [:spammy, 'ham'],
+          'Mark Checked Items as Spam' => [:hammy, 'spam'] }.each do |bulkop, (who, state)|
+          it "#{bulkop} on a comment whose visibility changes returns to the list" do
+            comment = send(who)
+            post '/admin/feedback/bulkops', params: { "feedback_check[#{comment.id}]" => 'on',
+                                                      'bulkop_top' => bulkop, 'bulkop_bottom' => '',
+                                                      'search' => '', 'page' => '' }
+            expect(response).to have_http_status(:found)
+            expect(response.location).to include('/admin/feedback')
+            expect(comment.reload.state.to_s.downcase).to eq(state)
+          end
+        end
+      end
+
+      describe 'the conversation page for an article' do
+        it 'lists every comment when opened from "Show conversation"' do
+          get "/admin/feedback/article/#{article.id}"
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include('Hammy', 'Spammy', 'Maybe')
+        end
+
+        it 'is where you land after editing a comment' do
+          post "/admin/feedback/update/#{hammy.id}", params: { comment: { author: 'Hammy', body: 'edited' } }
+          follow_redirect!
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include('edited')
+        end
+
+        it 'is where you land after deleting a comment' do
+          post "/admin/feedback/destroy/#{spammy.id}"
+          follow_redirect!
+          expect(response).to have_http_status(:ok)
+          expect(response.body).not_to include('Spammy')
+        end
+
+        it 'is where you land after adding a comment' do
+          post '/admin/feedback/create', params: { article_id: article.id, comment: { author: 'Admin', body: 'added' } }
+          follow_redirect!
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include('added')
+        end
+
+        it 'applies a bulk action submitted from its own form' do
+          get "/admin/feedback/article/#{article.id}"
+          form = html_doc.at_css("form[action$='/admin/feedback/bulkops']")
+          fields = form.css('input[type=hidden]').to_h { |input| [input['name'], input['value'].to_s] }
+
+          post '/admin/feedback/bulkops', params: fields.merge(
+            "feedback_check[#{spammy.id}]" => 'on',
+            'bulkop_top' => 'Mark Checked Items as Ham',
+            'bulkop_bottom' => ''
+          )
+
+          expect(response.location).to include("/admin/feedback/article/#{article.id}")
+          expect(spammy.reload.state.to_s.downcase).to eq('ham')
+        end
+      end
+
+      describe 'flagging a comment from its row (a Turbo link)' do
+        it '"Mark as Ham" on a spam comment makes it ham' do
+          post "/admin/feedback/change_state/#{spammy.id}", headers: turbo_headers
+          expect(spammy.reload.state.to_s.downcase).to eq('ham')
+          expect(response.media_type).to eq('text/vnd.turbo-stream.html')
+        end
+
+        it 'replaces the same row the list rendered' do
+          get '/admin/feedback'
+          rendered_row_id = row_id_for(hammy)
+
+          post "/admin/feedback/change_state/#{hammy.id}", params: { context: 'listing' }, headers: turbo_headers
+
+          expect(hammy.reload.state.to_s.downcase).to eq('spam')
+          expect(response.body[/target="([^"]+)"/, 1]).to eq(rendered_row_id)
+        end
+
+        it 'without JavaScript, flags the comment and returns to the list' do
+          post "/admin/feedback/change_state/#{hammy.id}"
+          expect(hammy.reload.state.to_s.downcase).to eq('spam')
+          expect(response).to redirect_to(action: :index)
+        end
+      end
+    end
+
+    describe 'a comment whose article no longer exists' do
+      let!(:orphan) do
+        create(:comment, article: article, author: 'Orphan', state: 'ham').tap { |c| c.update_column(:article_id, nil) }
+      end
+
+      context 'as an admin' do
+        before { login_as_admin }
+
+        it 'does not break the feedback list' do
+          get '/admin/feedback'
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include('Orphan')
+        end
+
+        it 'can be deleted, returning to the list' do
+          get "/admin/feedback/destroy/#{orphan.id}"
+          expect(response).to have_http_status(:ok)
+
+          post "/admin/feedback/destroy/#{orphan.id}"
+          expect(Feedback.exists?(orphan.id)).to be(false)
+          expect(response).to redirect_to(action: :index)
+        end
+      end
+
+      context 'as a publisher, who may only delete comments on their own articles' do
+        let!(:publisher) do
+          create(:user, login: 'pub', password: 'password123', profile: Profile.find_by(label: 'publisher'))
+        end
+
+        before { post '/accounts/login', params: { user: { login: 'pub', password: 'password123' } } }
+
+        it 'cannot delete it' do
+          post "/admin/feedback/destroy/#{orphan.id}"
+          expect(Feedback.exists?(orphan.id)).to be(true)
+          expect(response).to redirect_to(action: :index)
+        end
+      end
     end
   end
 end
