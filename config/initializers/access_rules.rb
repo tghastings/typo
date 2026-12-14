@@ -75,7 +75,7 @@ AccessControl.map require: %i[admin publisher contributor] do |map|
   end
 
   map.project_module :media, nil do |project|
-    project.menu    'Media Library', { controller: 'admin/resources', action: 'index' }
+    project.menu 'Media Library', { controller: 'admin/resources', action: 'index' }
   end
 
   map.project_module :themes, nil do |project|

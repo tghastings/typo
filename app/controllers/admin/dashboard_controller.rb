@@ -97,7 +97,7 @@ module Admin
       @typo_links = nil
     end
 
-    RssItem = Struct.new(:link, :title, :description, :description_link, :date, :author) do # rubocop:disable Lint/UselessConstantScoping
+    RssItem = Struct.new(:link, :title, :description, :description_link, :date, :author) do
       def to_s
         title
       end

@@ -164,7 +164,7 @@ module Filemanager
     end
 
     def download
-      now = Time.new
+      now = Time.now
       now = "#{now.to_i}#{now.usec}"
       temp_file = "#{FM_TEMP_DIR}#{File::SEPARATOR}#{now}.zip"
 

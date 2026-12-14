@@ -50,7 +50,7 @@ class Article
           nil
         end
         unless new_time.nil?
-          content.state = new_time <= Time.new ? :just_published : :publication_pending
+          content.state = new_time <= Time.now ? :just_published : :publication_pending
         end
         content[:published_at] = new_time
       end

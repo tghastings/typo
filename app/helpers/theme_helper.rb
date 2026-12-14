@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 module ThemeHelper
-  # coding: utf-8
   def render_active_page(page)
     return unless controller.action_name == 'view_page'
 
