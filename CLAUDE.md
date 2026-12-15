@@ -73,6 +73,11 @@ with the GFM parser. The access-control DSL is doing double duty: it defines bot
 authorization *and* the admin sidebar navigation, so adding an admin controller without a
 `map.permission` or `project_module` entry leaves it unreachable and invisible.
 
+The `_()` translation helper (`vendor/plugins/localization`) returns `html_safe` text, so
+it escapes every argument that is not already safe. To substitute markup, pass a `link_to`
+or a string you have marked `.html_safe` yourself; a plain string of HTML will show as text.
+Before this, arguments went in raw, which made every caller passing user data an XSS.
+
 `config/routes.rb` is 287 lines of mostly hand-written non-RESTful routes ending in a
 catch-all `get '*from'`. Adding a route near the bottom may be shadowed; check placement.
 
