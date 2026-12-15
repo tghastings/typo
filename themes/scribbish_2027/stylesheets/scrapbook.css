@@ -1,0 +1,171 @@
+/*--------------------------------------------------------------
+ Scrapbook - a few Flickr photos taped into the header as
+ instant-camera prints, each at its own angle. Opens full size
+ in a <dialog> (scrapbook.js).
+--------------------------------------------------------------*/
+
+#header .scrapbook {
+	display: flex;
+	flex: 1 1 auto;
+	justify-content: center;
+	align-items: flex-start;
+	min-width: 0;
+	margin: 0;
+	padding: 0 0.5rem;
+	list-style: none;
+}
+
+#header .scrapbook li {
+	--tilt: -5deg;
+	--drop: 0px;
+	position: relative;
+	margin: 0 -6px;
+	transform: translateY(var(--drop)) rotate(var(--tilt));
+	transition: transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+#header .scrapbook li:nth-child(5n+2) { --tilt: 4deg;  --drop: 10px; }
+#header .scrapbook li:nth-child(5n+3) { --tilt: -2deg; --drop: -4px; }
+#header .scrapbook li:nth-child(5n+4) { --tilt: 6deg;  --drop: 8px; }
+#header .scrapbook li:nth-child(5n+5) { --tilt: -7deg; --drop: 2px; }
+
+/* lifted and straightened to look at */
+#header .scrapbook li:hover,
+#header .scrapbook li:focus-within {
+	z-index: 2;
+	transform: translateY(calc(var(--drop) - 4px)) rotate(0deg) scale(1.12);
+}
+
+/* a print: white border, a deeper one at the bottom for the caption */
+#header .scrapbook .snap {
+	display: block;
+	width: 104px;
+	padding: 6px 6px 0;
+	background: #fffdf8;
+	color: var(--ink);
+	text-decoration: none;
+	box-shadow:
+		0 1px 2px rgba(60, 40, 10, 0.15),
+		0 6px 14px -6px rgba(60, 40, 10, 0.4);
+}
+
+#header .scrapbook .snap img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
+	object-fit: cover;
+	background: #e9e3d6;
+	filter: saturate(0.92) contrast(1.02);
+}
+
+#header .scrapbook .snap-caption {
+	display: block;
+	overflow: hidden;
+	height: 24px;
+	font-family: "Caveat", "Segoe Print", cursive;
+	font-size: 1.05rem;
+	font-weight: 600;
+	line-height: 24px;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: #4a453e;
+}
+
+#header .scrapbook .snap:focus-visible { outline: 2px solid var(--red-pen, #c2352a); outline-offset: 3px; }
+
+/* torn tape holding some of them in: across the top, or over a corner */
+#header .scrapbook li:nth-child(odd)::before,
+#header .scrapbook li:nth-child(4)::before {
+	content: "";
+	position: absolute;
+	z-index: 1;
+	top: -9px;
+	left: 50%;
+	width: 52px;
+	height: 18px;
+	margin-left: -26px;
+	background: var(--tape);
+	clip-path: var(--tear-2);
+	transform: rotate(-4deg);
+	pointer-events: none;
+}
+
+#header .scrapbook li:nth-child(4)::before {
+	top: -6px;
+	left: auto;
+	right: -14px;
+	width: 44px;
+	transform: rotate(38deg);
+	clip-path: var(--tear-3);
+}
+
+/* the viewer: the photo as a big print over a dimmed desk */
+#scrapbook-viewer {
+	max-width: min(92vw, 720px);
+	padding: 14px 14px 0;
+	border: 0;
+	background: #fffdf8;
+	box-shadow: 0 20px 60px -20px rgba(30, 20, 5, 0.6);
+	transform: rotate(-1deg);
+}
+
+#scrapbook-viewer::backdrop { background: rgba(40, 30, 15, 0.55); }
+
+#scrapbook-viewer figure { margin: 0; }
+
+#scrapbook-viewer img {
+	display: block;
+	max-width: 100%;
+	max-height: 76vh;
+	margin: 0 auto;
+}
+
+#scrapbook-viewer figcaption {
+	min-height: 52px;
+	font-family: "Caveat", "Segoe Print", cursive;
+	font-size: 1.6rem;
+	font-weight: 700;
+	line-height: 52px;
+	text-align: center;
+	color: #3b362f;
+}
+
+#scrapbook-viewer form { position: absolute; top: 6px; right: 6px; margin: 0; }
+
+#scrapbook-viewer button {
+	width: 32px;
+	height: 32px;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 253, 248, 0.9);
+	color: var(--ink);
+	font-size: 1.4rem;
+	line-height: 1;
+	cursor: pointer;
+}
+
+/* A tablet: the prints get smaller and fewer */
+@media (max-width: 1100px) {
+	#header .scrapbook .snap { width: 84px; padding: 5px 5px 0; }
+	#header .scrapbook .snap-caption { height: 18px; line-height: 18px; font-size: 0.9rem; }
+	#header .scrapbook li:nth-child(5) { display: none; }
+}
+
+/* A phone: the prints get their own row under the name */
+@media (max-width: 700px) {
+	#header { flex-wrap: wrap; }
+	#header .masthead { flex: 1 1 0; min-width: 0; }   /* shares the first row with the icons */
+	#header .scrapbook { order: 3; flex-basis: 100%; margin-top: 0.9rem; }
+	#header .scrapbook .snap { width: 72px; padding: 4px 4px 12px; }
+	#header .scrapbook .snap-caption { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#header .scrapbook li { transition: none; }
+}
+
+@media print {
+	#header .scrapbook, #scrapbook-viewer { display: none; }
+}

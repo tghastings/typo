@@ -215,6 +215,18 @@
       </div>
     </div>
     <div class='clearfix'>
+      <label for="user_linkedin"><%= _("Your LinkedIn profile")%></label>
+      <div class='input'>
+        <%= text_field('user', 'linkedin', {:class => 'span5', :placeholder => 'linkedin.com/in/you'}) %>
+      </div>
+    </div>
+    <div class='clearfix'>
+      <label for="user_github"><%= _("Your GitHub profile")%></label>
+      <div class='input'>
+        <%= text_field('user', 'github', {:class => 'span5', :placeholder => 'github.com/you'}) %>
+      </div>
+    </div>
+    <div class='clearfix'>
       <label for="user_description"><%= _("Tell us more about you")%></label>
       <div class='input'>
         <%= text_area('user', 'description', {:class => 'span5', :rows => 5}) %>

@@ -125,6 +125,21 @@ describe 'Book citations without an Amazon Associates account' do
       expect(article.whiteboard[:amazon_products]).to have_key(isbn)
     end
 
+    it 'takes the title from the text of the link, which the writer chose' do
+      article = Article.new
+      body = %(<p>Read <a href="https://www.amazon.com/dp/#{isbn}"><em>The Ruby</em> Way</a> twice.</p>)
+      filter.filtertext(nil, article, body, {})
+      expect(article.whiteboard[:amazon_products][isbn][:title]).to eq('The Ruby Way')
+    end
+
+    it 'has no title for a bare URL, or a link whose text is only the URL' do
+      article = Article.new
+      url = 'https://www.amazon.com/dp/0226500667'
+      filter.filtertext(nil, article, %(See https://www.amazon.com/dp/#{isbn} and <a href="#{url}">#{url}</a>), {})
+      expect(article.whiteboard[:amazon_products].transform_values { |v| v[:title] })
+        .to eq(isbn => nil, '0226500667' => nil)
+    end
+
     it 'flags an Audible edition from the URL slug' do
       article = Article.new
       filter.filtertext(nil, article, 'https://www.amazon.com/Some-Audible-Book/dp/B0FCSM5T7M', {})

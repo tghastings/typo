@@ -40,6 +40,15 @@ module ContentHelper
     p ? link_to_permalink(p, prefix) : ''
   end
 
+  # The opening words of a post as plain text, for a list of search results:
+  # code samples are left out, since out of their block they read as noise,
+  # and the cut falls between words.
+  def search_excerpt(article, length: 300)
+    html = Nokogiri::HTML::DocumentFragment.parse(article.html(:body).to_s)
+    html.css('pre, script, style').each(&:remove)
+    truncate(html.text.squish, length: length, separator: ' ', omission: '…')
+  end
+
   def render_to_string(*, &)
     controller.send(:render_to_string, *, &)
   end

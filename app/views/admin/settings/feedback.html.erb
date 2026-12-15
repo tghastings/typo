@@ -85,7 +85,7 @@
       <label for="setting_sp_akismet_key"><%= _("Akismet Key")%></label>
       <div class='input'>
         <%= text_field(:setting, :sp_akismet_key, {:class => 'span4'}) %>
-        <span class='help-block'><%= _("Typo can (optionally) use the %s spam-filtering service.  You need to register with Akismet and receive an API key before you can use their service.  If you have an Akismet key, enter it here", '<a href="http://akismet.com">Akismet</a>')%>.</span>
+        <span class='help-block'><%= _("Typo can (optionally) use the %s spam-filtering service.  You need to register with Akismet and receive an API key before you can use their service.  If you have an Akismet key, enter it here", link_to('Akismet', 'http://akismet.com'))%>.</span>
       </div>
     </div>
     <div class='clearfix'>

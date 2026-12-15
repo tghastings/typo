@@ -1,0 +1,111 @@
+/*--------------------------------------------------------------
+ Cited books - the books a post cites, as a little stack on the
+ neon note instead of a slideshow. The top book is lit; the ones
+ under it sit askew and in shadow. Next deals the top book off
+ and tucks it under the pile; previous pulls the bottom one back
+ on top. cited-books.js gives each book its depth in the pile.
+--------------------------------------------------------------*/
+
+#sidebar .amazon-carousel.is-stack .amazon-carousel-inner {
+	height: 236px;
+}
+
+#sidebar .amazon-carousel.is-stack .amazon-carousel-item {
+	--rest: translate(0, 0) rotate(-2deg);
+	left: 50%;
+	width: 140px;
+	height: auto;
+	margin-left: -70px;
+	opacity: 1;
+	pointer-events: none;
+	transform: var(--rest);
+	transition: transform 420ms cubic-bezier(0.3, 1.2, 0.5, 1), filter 420ms ease;
+}
+
+/* the pile: each book further down sits a little more askew and darker */
+#sidebar .amazon-carousel.is-stack .amazon-carousel-item[data-depth="0"] { z-index: 4; pointer-events: auto; }
+#sidebar .amazon-carousel.is-stack .amazon-carousel-item[data-depth="1"] { z-index: 3; --rest: translate(11px, 5px) rotate(5deg);  filter: brightness(0.78); }
+#sidebar .amazon-carousel.is-stack .amazon-carousel-item[data-depth="2"] { z-index: 2; --rest: translate(-12px, 8px) rotate(-7deg); filter: brightness(0.6); }
+#sidebar .amazon-carousel.is-stack .amazon-carousel-item[data-depth="3"] { z-index: 1; --rest: translate(6px, 11px) rotate(9deg);   filter: brightness(0.45); }
+
+/* only the top book has its title showing */
+#sidebar .amazon-carousel.is-stack .amazon-carousel-item:not([data-depth="0"]) .amazon-carousel-title { visibility: hidden; }
+
+#sidebar .amazon-carousel.is-stack .amazon-carousel-image img {
+	border: 0;
+	border-radius: 2px 4px 4px 2px;   /* a spine on the left */
+	box-shadow:
+		inset 3px 0 0 rgba(255, 255, 255, 0.12),
+		0 2px 3px rgba(0, 0, 0, 0.35),
+		0 10px 18px -8px rgba(0, 0, 0, 0.6);
+}
+
+/* dealt off the top: out to the side, then under the pile */
+#sidebar .amazon-carousel.is-stack .amazon-carousel-item.is-leaving {
+	z-index: 5;
+	animation: book-deal 520ms cubic-bezier(0.4, 0, 0.3, 1);
+}
+
+/* pulled back from under the pile onto the top */
+#sidebar .amazon-carousel.is-stack .amazon-carousel-item.is-arriving {
+	animation: book-draw 520ms cubic-bezier(0.4, 0, 0.3, 1);
+}
+
+@keyframes book-deal {
+	0%   { transform: translate(0, 0) rotate(-2deg); }
+	45%  { transform: translate(118px, -18px) rotate(16deg); z-index: 5; }
+	55%  { z-index: 0; }
+	100% { transform: var(--rest); z-index: 0; }
+}
+
+@keyframes book-draw {
+	0%   { transform: translate(6px, 11px) rotate(9deg); z-index: 0; }
+	45%  { transform: translate(-118px, -18px) rotate(-16deg); z-index: 0; }
+	55%  { z-index: 5; }
+	100% { transform: var(--rest); z-index: 5; }
+}
+
+/* the controls, in neon so they show on the dark note */
+#sidebar .amazon-sidebar .amazon-carousel-nav { gap: 14px; margin-top: 10px; }
+
+#sidebar .amazon-sidebar .amazon-carousel-prev,
+#sidebar .amazon-sidebar .amazon-carousel-next {
+	width: 38px;
+	height: 38px;
+	padding: 0 0 3px;
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1;
+	color: var(--neon, #c6ff3d);
+	background: transparent;
+	border: 2px solid var(--neon, #c6ff3d);
+	box-shadow: 0 0 10px -2px var(--neon, #c6ff3d);
+	transition: background 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+#sidebar .amazon-sidebar .amazon-carousel-prev:hover,
+#sidebar .amazon-sidebar .amazon-carousel-next:hover,
+#sidebar .amazon-sidebar .amazon-carousel-prev:focus-visible,
+#sidebar .amazon-sidebar .amazon-carousel-next:focus-visible {
+	color: #15213b;
+	background: var(--neon, #c6ff3d);
+	transform: scale(1.08);
+	outline: none;
+}
+
+#sidebar .amazon-sidebar .amazon-carousel-dot {
+	width: 8px;
+	height: 8px;
+	background: color-mix(in srgb, var(--neon, #c6ff3d) 30%, transparent);
+}
+
+#sidebar .amazon-sidebar .amazon-carousel-dot.active {
+	background: var(--neon, #c6ff3d);
+	box-shadow: 0 0 6px var(--neon, #c6ff3d);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#sidebar .amazon-carousel.is-stack .amazon-carousel-item { transition: none; }
+	#sidebar .amazon-carousel.is-stack .amazon-carousel-item.is-leaving,
+	#sidebar .amazon-carousel.is-stack .amazon-carousel-item.is-arriving { animation: none; }
+}

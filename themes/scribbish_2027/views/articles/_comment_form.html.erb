@@ -1,0 +1,47 @@
+<%# autocomplete="off" belongs on the form: on the hidden token input, where Rails puts it, it is invalid HTML %>
+<%= form_tag @article.comment_url, id: 'commentform', class: 'comments', autocomplete: 'off', authenticity_token: false do %>
+<input type="hidden" name="<%= request_forgery_protection_token %>" value="<%= form_authenticity_token %>">
+
+<div id="preview" style="display:none"></div>
+
+<fieldset>
+  <legend><%= _("Comments") %></legend>
+  <p>
+    <label><%= _("Name")%>:<br />
+      <%= text_field "comment", "author" %>
+      <small>(<%= link_to(_("leave url/email") + " »", "#", onclick: "document.getElementById('extra_fields').style.display = document.getElementById('extra_fields').style.display === 'none' ? 'block' : 'none'; return false;") %>)</small>
+    </label>
+  </p>
+
+  <div id="extra_fields" style="display:none;">
+      <p>
+        <label><%= _("Email") %>:<br />
+          <%= text_field "comment", "email" %>
+        </label>
+      </p>
+      <p>
+        <label><%= _("Url")%>:<br />
+          <%= text_field "comment", "url" %>
+        </label>
+      </p>
+  </div>
+
+  <p>
+    <label>
+      <%= _("Comments")%>:
+      <%= content_tag('small', link_to(_("Textile enabled"), "http://hobix.com/textile/")) if this_blog.comment_text_filter.include? 'textile' %>
+      <%= content_tag('small', link_to(_("Markdown enabled"), "http://daringfireball.net/projects/markdown/")) if this_blog.comment_text_filter.include? 'markdown' %>
+      <br />
+      <%= text_area 'comment', 'body' %>
+    </label>
+  </p>
+
+  <% if this_blog.use_recaptcha %>
+  <p><%= raw recaptcha_tags %></p>
+  <% end %>
+
+  <p>
+    <%= submit_tag _('Submit'), :id => 'form-submit-button' %>
+  </p>
+</fieldset>
+<% end %>

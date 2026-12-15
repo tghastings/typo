@@ -1,0 +1,117 @@
+/**
+ * Controls the main layout (width, height, margin, padding)
+ *
+ * #container
+ *   #header
+ *   #page
+ *     #content   (the sheet of notebook paper, see notebook.css)
+ *     #sidebar
+ *   #footer
+ */
+body {
+	position: relative;   /* the spilled coffee is clipped to the page; see coffee.css */
+	margin: 0;
+	padding: 0 1rem;
+}
+
+#container {
+	position: relative;   /* no z-index: the stains below must sit under the paper and notes */
+	max-width: 1220px;
+	margin: 0 auto;
+	padding: 0;
+}
+
+/* Coffee rings on the desk, left by a mug set down (twice) while marking.
+   z-index -1 puts them under the paper and the sticky notes but still
+   above the desk colour. The ring is an inline SVG with a wobbled edge. */
+#container::before,
+#container::after {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	width: 260px;
+	height: 240px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 240' width='260' height='240'%3E%3Cfilter id='wobble' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03' numOctaves='2' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='9'/%3E%3CfeGaussianBlur stdDeviation='0.7'/%3E%3C/filter%3E%3Cg filter='url(%23wobble)'%3E%3Ccircle cx='118' cy='122' r='84' fill='rgb(150,96,42)' fill-opacity='0.06'/%3E%3Ccircle cx='118' cy='122' r='84' fill='none' stroke='rgb(122,74,30)' stroke-opacity='0.38' stroke-width='3.2'/%3E%3Ccircle cx='118' cy='122' r='80' fill='none' stroke='rgb(122,74,30)' stroke-opacity='0.12' stroke-width='6' stroke-dasharray='220 40 140 70'/%3E%3Ccircle cx='146' cy='106' r='83' fill='none' stroke='rgb(122,74,30)' stroke-opacity='0.16' stroke-width='2.4' stroke-dasharray='250 160 60 200'/%3E%3Ccircle cx='226' cy='196' r='6' fill='rgb(122,74,30)' fill-opacity='0.16'/%3E%3Ccircle cx='238' cy='183' r='3' fill='rgb(122,74,30)' fill-opacity='0.14'/%3E%3Ccircle cx='24' cy='60' r='4' fill='rgb(122,74,30)' fill-opacity='0.12'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
+	pointer-events: none;
+}
+
+#container::before {             /* top right, under the paper's corner and the first note */
+	top: 10px;
+	right: 170px;
+	transform: rotate(14deg);
+}
+
+#container::after {              /* lower down, peeking out from the paper's left edge */
+	top: min(1150px, calc(100% - 260px));   /* never below the end of a short page, or the page scrolls to it */
+	left: -150px;
+	width: 210px;
+	height: 194px;
+	transform: rotate(-110deg);
+	opacity: 0.8;
+}
+
+@media (max-width: 900px) {
+	#container::before { right: 0; top: 0; width: 180px; height: 166px; transform: none; }   /* untilted, so it cannot poke past the screen edge */
+	#container::after { display: none; }
+}
+
+@media print {
+	#container::before,
+	#container::after { display: none; }
+}
+
+#header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.15rem 0.9rem;
+	margin: 0 0 1.25rem;
+	padding: 1.5rem 0 0;
+}
+
+/* Right sidebar, as in the original */
+#page {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 272px;
+	grid-template-rows: auto 1fr;   /* the paper, then the pager under it */
+	gap: 2rem;
+	align-items: start;
+}
+
+#content { grid-column: 1; grid-row: 1; }
+#pager   { grid-column: 1; grid-row: 2; }
+#sidebar { grid-column: 2; grid-row: 1 / span 2; }
+
+#content {
+	min-width: 0;          /* lets wide code blocks shrink inside the grid */
+}
+
+#sidebar {
+	min-width: 0;
+	padding-top: 0.5rem;
+}
+
+#footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.5rem 2rem;
+	margin: 1.5rem 0 0;
+	padding: 1rem 0 2rem;
+}
+
+@media (max-width: 900px) {
+	body { padding: 0 0.6rem; }
+
+	#page {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: none;
+		gap: 1.75rem;
+	}
+
+	#content,
+	#pager,
+	#sidebar { grid-column: 1; grid-row: auto; }
+
+	#sidebar { padding: 0 0.4rem; }
+}
