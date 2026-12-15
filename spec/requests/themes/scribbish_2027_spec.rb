@@ -311,7 +311,7 @@ RSpec.describe 'Scribbish 2027 theme', type: :request do
       mug = page.at_css('#sidebar > #coffee-spot #desk-mug')
       expect(mug['role']).to eq('button')
       expect(mug['tabindex']).to eq('0')
-      expect(mug['aria-label']).to include('Drag it')
+      expect(mug['aria-label']).to start_with('Coffee tumbler. Drag it')
       expect(mug.at_css('.mug-coffee')['clip-path']).to eq('url(#mug-level)')
     end
 

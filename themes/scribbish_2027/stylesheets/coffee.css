@@ -1,5 +1,5 @@
 /*--------------------------------------------------------------
- The coffee game. A knocked-over mug sits in a puddle on the desk
+ The coffee game. A knocked-over tumbler sits in a puddle on the desk
  below the sticky notes; coffee.js lets you drag it around the page
  spilling coffee everywhere. Without JavaScript it is a picture.
 
@@ -17,8 +17,8 @@
 	transform: rotate(-6deg);
 }
 
-/* The mug's geometry is mirrored in coffee.js (ORIGIN, LIP): the
-   rotation centre is the middle of the mug body. */
+/* The tumbler's geometry is mirrored in coffee.js (ORIGIN, LIP): the
+   rotation centre is the middle of its body. */
 #desk-mug {
 	position: absolute;
 	left: 100px;
