@@ -54,6 +54,7 @@ Open Library, so they link correctly but show a placeholder instead of a cover.
 
         # Then scan for Amazon URLs and extract ASINs
         if content
+          titles = link_titles(text)
           text.scan(AMAZON_URL_REGEX).each do |match|
             title_slug, raw_asin = match
             next unless raw_asin
@@ -67,14 +68,29 @@ Open Library, so they link correctly but show a placeholder instead of a cover.
               # Detect Audible products from URL
               is_audible = title_slug&.match?(/\bAudible\b/i)
 
-              # Don't use URL slug as title - it's unreliable
-              # User should use <typo:amazon title="..."> for proper titles
-              content.whiteboard[:amazon_products][asin] = { title: nil, audible: is_audible }
+              # Not the URL slug, which is unreliable; the text of the link,
+              # which the writer chose, or <typo:amazon title="..."> for a bare URL
+              content.whiteboard[:amazon_products][asin] = { title: titles[asin], audible: is_audible }
             end
           end
         end
 
         text
+      end
+
+      # { asin => text } for each link to an Amazon product. This runs after
+      # Markdown, so [The Title](https://www.amazon.com/dp/...) is an <a> by now.
+      # A link whose text is just its URL gives no title.
+      def self.link_titles(html)
+        html.scan(%r{<a\s[^>]*href=["']([^"']+)["'][^>]*>(.*?)</a>}mi).each_with_object({}) do |(href, inner), titles|
+          match = href.match(AMAZON_URL_REGEX)
+          next unless match && match[2]
+
+          label = inner.gsub(/<[^>]+>/, '').squish
+          next if label.empty? || label.match?(%r{\Ahttps?://}i)
+
+          titles[BookRef.canonical(match[2])] ||= CGI.unescapeHTML(label)
+        end
       end
 
       def self.macrofilter(_blog, content, attrib, _params, text = '')
