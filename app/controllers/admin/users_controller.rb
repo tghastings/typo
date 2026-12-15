@@ -53,7 +53,7 @@ module Admin
         :profile_id, :state,
         :editor, :text_filter_id,
         :notify_via_email, :notify_on_new_articles, :notify_on_comments,
-        :url, :msn, :aim, :yahoo, :twitter, :jabber, :description,
+        :url, :msn, :aim, :yahoo, :twitter, :jabber, :linkedin, :github, :description,
         :show_url, :show_msn, :show_aim, :show_yahoo, :show_twitter, :show_jabber
       )
     end

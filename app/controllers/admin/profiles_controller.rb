@@ -20,7 +20,7 @@ module Admin
       params.require(:user).permit(
         :email, :name, :login, :password, :password_confirmation,
         :firstname, :lastname, :nickname, :description, :url,
-        :msn, :aim, :yahoo, :twitter, :jabber,
+        :msn, :aim, :yahoo, :twitter, :jabber, :linkedin, :github,
         :show_url, :show_msn, :show_aim, :show_yahoo, :show_twitter, :show_jabber,
         :notify_via_email, :notify_on_new_articles, :notify_on_comments,
         :editor, :admin_theme, :text_filter_id

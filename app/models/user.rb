@@ -30,6 +30,8 @@ class User < ActiveRecord::Base
   setting :aim,                        :string, ''
   setting :yahoo,                      :string, ''
   setting :twitter,                    :string, ''
+  setting :linkedin,                   :string, ''
+  setting :github,                     :string, ''
   setting :jabber,                     :string, ''
   setting :show_url,                   :boolean, false
   setting :show_msn,                   :boolean, false

@@ -109,6 +109,20 @@ RSpec.describe 'Admin Profiles', type: :request do
         expect(admin.twitter).to eq('@testuser')
         expect(admin.url).to eq('https://example.com')
       end
+
+      it 'updates the LinkedIn and GitHub profile links' do
+        post '/admin/profiles', params: {
+          user: { linkedin: 'linkedin.com/in/someone', github: 'https://github.com/someone' }
+        }
+        admin.reload
+        expect(admin.linkedin).to eq('linkedin.com/in/someone')
+        expect(admin.github).to eq('https://github.com/someone')
+      end
+
+      it 'has fields for the LinkedIn and GitHub profile links' do
+        get '/admin/profiles'
+        expect(response.body).to include('name="user[linkedin]"', 'name="user[github]"')
+      end
     end
 
     context 'when not authenticated' do
