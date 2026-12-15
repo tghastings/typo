@@ -1,0 +1,360 @@
+/*--------------------------------------------------------------
+ Sticky notes - each sidebar section is a note stuck to the desk
+ beside the notebook paper.
+
+ Classic Post-it colours, plus one dark blue note written on in
+ neon marker (Cited Books - change the .amazon-sidebar selector
+ below to move it). Colours and tilts cycle with :nth-child; a
+ soft drop shadow lifts each note off the desk.
+
+ Each note's look is a handful of custom properties, so the dark
+ note is one block of overrides rather than a second stylesheet.
+ --------------------------------------------------------------*/
+
+#sidebar {
+	/* the classic office Post-it set */
+	--note-canary: #fff27a;
+	--note-sky: #bfe3fb;
+	--note-lime: #d6f2a3;
+	--note-aqua: #b9ede6;
+	--note-butter: #fff6c2;
+
+	padding-top: 0.75rem;
+}
+
+#sidebar .sticky-note {
+	--note: var(--note-canary);
+	--text: #2b2721;
+	--title: #3b2f22;
+	--glow: transparent;                    /* title glow; only the neon note has one */
+	--swipe: rgba(0, 0, 0, 0.09);           /* highlighter stroke under the title */
+	--tick: #7a2a00;                        /* list tick marks */
+	--link: #7a2a00;
+	--link-line: rgba(122, 42, 0, 0.35);
+	--link-hover: #7a2a00;
+	--link-hover-bg: rgba(255, 255, 255, 0.6);
+	--count: rgba(43, 39, 33, 0.55);        /* "(2)" after archive months */
+	--tilt: -1.5deg;
+	--nudge: 0px;
+
+	position: relative;
+	margin: 0 0.35rem 1.6rem;
+	padding: 1rem 1.1rem 1.15rem;
+	color: var(--text);
+	/* flat colour with a faint paper grain (SVG noise), no sheen */
+	background:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+		var(--note);
+	/* The top sheet of a pad: under it the edges of the sheets below show
+	   at the bottom and right, each a shade darker, with a hairline of
+	   lighter paper between them. Same colour as the note, so the dark
+	   neon note sits on a dark pad. */
+	--sheet-line: color-mix(in srgb, var(--note) 78%, #fff);
+	--pad:
+		0.5px 2px 0 -0.5px color-mix(in srgb, var(--note) 90%, #000),
+		1px 3px 0 -0.5px var(--sheet-line),
+		1.5px 5px 0 -1px color-mix(in srgb, var(--note) 85%, #000),
+		2px 6px 0 -1px var(--sheet-line),
+		2.5px 8px 0 -1.5px color-mix(in srgb, var(--note) 80%, #000),
+		3px 9px 0 -1.5px var(--sheet-line),
+		3.5px 11px 0 -2px color-mix(in srgb, var(--note) 75%, #000),
+		4px 12px 0 -2px var(--sheet-line),
+		4.5px 14px 0 -2.5px color-mix(in srgb, var(--note) 68%, #000);
+	box-shadow: var(--pad), 1px 6px 5px rgba(20, 15, 5, 0.16), 2px 18px 16px -8px rgba(20, 15, 5, 0.45);
+	transform: translateX(var(--nudge)) rotate(var(--tilt));
+}
+
+#sidebar .sticky-note:nth-child(6n + 2) { --note: var(--note-sky);    --tilt: 1.75deg;  --nudge: 4px; }
+#sidebar .sticky-note:nth-child(6n + 3) { --note: var(--note-lime);   --tilt: -0.75deg; --nudge: -3px; }
+#sidebar .sticky-note:nth-child(6n + 4) { --note: var(--note-canary); --tilt: 2.25deg;  --nudge: 2px; }
+#sidebar .sticky-note:nth-child(6n + 5) { --note: var(--note-aqua);   --tilt: -2deg;    --nudge: -4px; }
+#sidebar .sticky-note:nth-child(6n + 6) { --note: var(--note-butter); --tilt: 1deg;     --nudge: 3px; }
+
+/* The one dark blue note, written on in neon marker. Same specificity as
+   the colour cycle above and later in the file, so it wins wherever the
+   note falls in the order. */
+#sidebar .sticky-note.amazon-sidebar {
+	--neon: #c6ff3d;
+	--note: #15213b;
+	--text: #e7e5df;
+	--title: var(--neon);
+	--glow: color-mix(in srgb, var(--neon) 45%, transparent);
+	--swipe: color-mix(in srgb, var(--neon) 24%, transparent);
+	--tick: var(--neon);
+	--link: #f4f2ec;
+	--link-line: color-mix(in srgb, var(--neon) 70%, transparent);
+	--link-hover: var(--neon);
+	--link-hover-bg: rgba(255, 255, 255, 0.08);
+	--count: rgba(231, 229, 223, 0.55);
+}
+
+/* Its Flickr lightbox, should Flickr ever land on it, stays dark rather than white */
+#sidebar .sticky-note.amazon-sidebar .flickr-lightbox { background: rgba(10, 12, 20, 0.9); }
+#sidebar .sticky-note.amazon-sidebar .flickr-lightbox-title { color: var(--text); }
+
+/* A strip of torn tape on every other note */
+#sidebar .sticky-note:nth-child(2n)::before {
+	content: "";
+	position: absolute;
+	top: -0.7rem;
+	left: 50%;
+	width: 5.5rem;
+	height: 1.4rem;
+	transform: translateX(-50%) rotate(-3deg);
+	background: var(--tape);
+	clip-path: var(--tear-2);
+}
+
+#sidebar .sticky-note:nth-child(4n)::before {
+	width: 4.8rem;
+	transform: translateX(-42%) rotate(2.5deg);
+	clip-path: var(--tear-3);
+}
+
+/* Lift the note a little on hover; it keeps its tilt, so links
+   and photos stay where the pointer is. */
+#sidebar .sticky-note:hover {
+	transform: translateX(var(--nudge)) translateY(-2px) rotate(var(--tilt));
+	box-shadow: var(--pad), 1px 8px 7px rgba(20, 15, 5, 0.16), 2px 22px 20px -8px rgba(20, 15, 5, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#sidebar .sticky-note,
+	#sidebar .sticky-note.is-flying { transition: none; }
+}
+
+/* Handwritten titles; the contents stay in the body face for legibility */
+#sidebar .sticky-note h3 {
+	font-family: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+	font-size: 1.6rem;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: 0;
+	text-transform: none;
+	color: var(--title);
+	text-shadow: 0 0 8px var(--glow);
+	margin: 0 0 0.45rem;
+}
+
+#sidebar .sticky-note h3 a:link,
+#sidebar .sticky-note h3 a:visited { color: inherit; }
+
+/* Widgets already space themselves for a plain sidebar */
+#sidebar .sticky-note > :last-child,
+#sidebar .sticky-note ul,
+#sidebar .sticky-note .flickr-container,
+#sidebar .sticky-note .amazon-carousel { margin-bottom: 0; }
+
+#sidebar .sticky-note a:link,
+#sidebar .sticky-note a:visited {
+	color: var(--link);
+	text-decoration-color: var(--link-line);
+	text-decoration-thickness: 2px;
+}
+
+#sidebar .sticky-note a:hover {
+	color: var(--link-hover);
+	background: var(--link-hover-bg);
+}
+
+#sidebar .sticky-note br[style] { display: none; } /* stray float clearers from older widgets */
+
+/* A highlighter swipe under each title, drawn a little crooked */
+#sidebar .sticky-note h3 {
+	display: inline-block;
+	padding: 0 0.3em 0 0.15em;
+	margin-left: -0.15em;
+	background: linear-gradient(to bottom,
+		transparent 58%,
+		var(--swipe) 58%,
+		var(--swipe) 90%,
+		transparent 90%);
+	transform: rotate(-1.5deg);
+}
+
+/* Lists get a slanted tick mark instead of a bullet */
+#sidebar .sticky-note ul li {
+	position: relative;
+	padding-left: 1.05rem;
+}
+
+#sidebar .sticky-note ul li::before {
+	content: "";
+	position: absolute;
+	left: 0.1rem;
+	top: 0.72em;
+	width: 0.5rem;
+	height: 2px;
+	border-radius: 2px;
+	background: var(--tick);
+	transform: rotate(-12deg);
+	box-shadow: 0 0 4px var(--glow);
+}
+
+#sidebar .sticky-note ul li em {   /* post counts in Archives */
+	font-style: normal;
+	color: var(--count);
+}
+
+/* Paper airplanes (airplanes.js): drag a note and it folds into a plane
+   in its colour that you can aim and throw; it flies home and unfolds.
+   The note keeps its space in the sidebar while away. */
+#sidebar .sticky-note {
+	transition: transform 180ms ease, box-shadow 180ms ease, opacity 320ms ease;
+	cursor: grab;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+#sidebar .sticky-note :is(a, img, button, input, label) { cursor: pointer; }
+
+/* Desktop only: there the note column is beside the paper, so taking the
+   touch gesture for a drag costs nothing. On phones a swipe over the
+   notes still scrolls the page. */
+@media (min-width: 901px) {
+	#sidebar .sticky-note { touch-action: none; }
+}
+
+#sidebar .sticky-note.is-flying {
+	opacity: 0;
+	transform: translateX(var(--nudge)) rotate(calc(var(--tilt) + 50deg)) scale(0.2);
+	transition: transform 220ms cubic-bezier(0.5, 0, 0.9, 0.4), opacity 220ms ease;
+	pointer-events: none;
+}
+
+#sidebar .sticky-note.is-landing {
+	animation: note-unfold 560ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+/* The only hint that notes can be dragged: a small outlined plane in the
+   bottom corner, quiet enough not to compete with the posts. It perks
+   up when the pointer is over the note. Masked so it takes the note's
+   text colour. */
+#sidebar .sticky-note .fly-hint {
+	position: absolute;
+	right: 9px;
+	bottom: 7px;
+	width: 18px;
+	height: 11px;
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14'%3E%3Cpath d='M1 6.5 L23 7 L6 1 Z M1 6.5 L23 7 L9 9.5 Z M9 9.5 L23 7 L8 13 Z' fill='none' stroke='black' stroke-width='1.1' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 14'%3E%3Cpath d='M1 6.5 L23 7 L6 1 Z M1 6.5 L23 7 L9 9.5 Z M9 9.5 L23 7 L8 13 Z' fill='none' stroke='black' stroke-width='1.1' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+	opacity: 0.45;
+	transform: rotate(-6deg);
+	transition: opacity 200ms ease, transform 300ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+#sidebar .sticky-note:hover .fly-hint {
+	opacity: 0.75;
+	transform: translate(2px, -3px) rotate(-16deg);
+}
+
+@keyframes note-unfold {
+	0%   { transform: translateX(var(--nudge)) rotate(calc(var(--tilt) - 8deg)) scale(0.6); }
+	60%  { transform: translateX(var(--nudge)) rotate(calc(var(--tilt) + 3deg)) scale(1.04); }
+	100% { transform: translateX(var(--nudge)) rotate(var(--tilt)) scale(1); }
+}
+
+.paper-plane {
+	--plane: #fff27a;
+
+	position: fixed;
+	left: 0;
+	top: 0;
+	z-index: 50;
+	pointer-events: none;
+	filter: drop-shadow(0 10px 6px rgba(60, 40, 10, 0.22));
+	will-change: transform;
+}
+
+.paper-plane svg { display: block; }
+.paper-plane .plane-wing  { fill: var(--plane); }
+.paper-plane .plane-body  { fill: color-mix(in srgb, var(--plane) 78%, #000); }
+.paper-plane .plane-under { fill: color-mix(in srgb, var(--plane) 88%, #000); }
+.paper-plane .plane-fold  { stroke: color-mix(in srgb, var(--plane) 55%, #000); stroke-width: 1.2; }
+
+/* Below the paper on narrower screens: notes side by side, tilted less */
+@media (max-width: 900px) {
+	#sidebar {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+		gap: 1.25rem 1rem;
+		align-items: start;
+	}
+
+	#sidebar .sticky-note { margin: 0; }
+
+	/* same specificity as the colour rules above, so these win */
+	#sidebar .sticky-note:nth-child(2n + 1) { --tilt: -0.75deg; --nudge: 0px; }
+	#sidebar .sticky-note:nth-child(2n)     { --tilt: 0.75deg;  --nudge: 0px; }
+}
+
+@media print {
+	#sidebar .sticky-note { transform: none; box-shadow: none; }
+}
+
+/* The search note: a strip of paper taped to the note, written on in
+   pencil, with a magnifying-glass doodle at the end to press. */
+#sidebar #sform {
+	position: relative;
+	margin: 0.4rem 0.15rem 0.5rem 0;
+	transform: rotate(-0.8deg);
+}
+#sidebar #sform input[type="search"] {
+	-webkit-appearance: none;
+	appearance: none;
+	box-sizing: border-box;
+	width: 100%;
+	font: 500 0.95rem/1.4 inherit;
+	font-family: inherit;
+	color: var(--ink);
+	background:
+		linear-gradient(transparent calc(100% - 7px), color-mix(in srgb, #7aa7d9 45%, transparent) calc(100% - 7px) calc(100% - 6px), transparent 0),
+		#fffdf6;
+	border: 0;
+	border-radius: 2px;
+	padding: 0.45rem 2.6rem 0.4rem 0.7rem;
+	box-shadow: 0 1px 1px rgba(20, 15, 5, 0.18), 0 3px 6px -3px rgba(20, 15, 5, 0.35);
+	transition: box-shadow 0.15s;
+}
+#sidebar #sform input[type="search"]::placeholder {
+	font-family: "Caveat", cursive;
+	font-size: 1.2rem;
+	color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+#sidebar #sform input[type="search"]::-webkit-search-cancel-button { display: none; }
+#sidebar #sform input[type="search"]:focus {
+	outline: none;
+	box-shadow: 0 1px 1px rgba(20, 15, 5, 0.18), 0 3px 6px -3px rgba(20, 15, 5, 0.35), 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+#sidebar #sform button {
+	position: absolute;
+	top: 50%;
+	right: 0.3rem;
+	width: 2rem;
+	height: 2rem;
+	margin-top: -1rem;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	color: var(--ink);
+	background: none;
+	border: 0;
+	border-radius: 50%;
+	cursor: pointer;
+	transition: transform 0.15s, color 0.15s;
+}
+#sidebar #sform button svg {
+	width: 1.3rem;
+	height: 1.3rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.1;
+	stroke-linecap: round;
+}
+#sidebar #sform button:hover,
+#sidebar #sform button:focus-visible {
+	color: var(--accent);
+	transform: rotate(-12deg) scale(1.12);
+	outline: none;
+}

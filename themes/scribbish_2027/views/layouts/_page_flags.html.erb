@@ -1,0 +1,27 @@
+<%# The blog's pages as sticky page flags under the name, the way you mark
+    the sections of a notebook, each with a pen doodle from the outdoors:
+    a tent, the mountains, a fish, a rodeo horseshoe, a campfire, then
+    round again. The page being read sticks out further. -%>
+<% doodles = {
+     'tent' => '<path d="M2 17 10 3.5 18 17Z"/><path d="M10 3.5V17M7.6 17l2.4-4.6 2.4 4.6M.8 17.4h18.4"/>',
+     'mountains' => '<path d="M1 17 7 7.5l3 4.2L13.2 5 19 17Z"/><path d="M11.7 8.2 13.2 5l1.6 3.3-1 .8-.7-.7-.6.8Z" fill="currentColor"/>',
+     'fish' => '<path d="M2.5 10c3-5 9-5 12.5 0-3.5 5-9.5 5-12.5 0Z"/><path d="m15 10 4-3.6v7.2ZM9.5 7.2c-1 1.7-1 4 0 5.6"/><circle cx="5.6" cy="9.2" r=".8" fill="currentColor" stroke="none"/>',
+     'horseshoe' => '<path d="M5.2 3.2C1.8 8.6 3.2 16.6 10 17.2c6.8-.6 8.2-8.6 4.8-14" stroke-width="2.6"/><g fill="currentColor" stroke="none" opacity=".9"><circle cx="4.6" cy="8" r=".55"/><circle cx="4.9" cy="12" r=".55"/><circle cx="15.4" cy="8" r=".55"/><circle cx="15.1" cy="12" r=".55"/></g>',
+     'campfire' => '<path d="m3.5 17.2 13-4M3.5 13.2l13 4"/><path d="M10 12.4c-3-1.4-2.6-4.6 0-9 .8 2.6 3.4 3.6 2.2 6.8-.4 1.2-1.2 2-2.2 2.2Z"/><path d="M10 12.4c-1-.8-.9-2 0-3.4.5 1 1 1.8.4 3"/>'
+   }.to_a -%>
+<% pages = sidebar.pages.to_a -%>
+<% if pages.any? -%>
+<nav class="page-flags" aria-label="<%= _('Pages') %>">
+  <ul>
+    <% pages.each_with_index do |pg, i| -%>
+    <% name, drawing = doodles[i % doodles.size] -%>
+    <li>
+      <a href="<%= pg.permalink_url %>"<% if @page.is_a?(Page) && @page.id == pg.id %> aria-current="page"<% end %>>
+        <svg class="doodle" data-doodle="<%= name %>" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><%= drawing.html_safe %></svg>
+        <%= pg.title %>
+      </a>
+    </li>
+    <% end -%>
+  </ul>
+</nav>
+<% end -%>

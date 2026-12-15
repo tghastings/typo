@@ -1,0 +1,8 @@
+<%# The search note: a strip of paper to write on, and a magnifying-glass doodle to press %>
+<h3 class="sidebar-title"><label for="q"><%= sidebar.title %></label></h3>
+<%= form_tag({ controller: 'articles', action: 'search' }, method: 'get', id: 'sform', role: 'search') do %>
+  <input type="search" id="q" name="q" value="<%= params[:q] %>" placeholder="<%= _('find a post…') %>" autocomplete="off">
+  <button type="submit" aria-label="<%= _('Search') %>" title="<%= _('Search') %>">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.2"/><path d="M14.6 14.8l5.6 5.4"/><path d="M7.2 8.1a3.4 3.4 0 0 1 2.6-1.6"/></svg>
+  </button>
+<% end %>

@@ -1,0 +1,5 @@
+<%= render :partial => 'article', :collection => @articles %>
+
+<% content_for :pagination do %>
+  <%= paginate @articles, previous_label: _('Previous'), next_label: _('Next') %>
+<% end %>

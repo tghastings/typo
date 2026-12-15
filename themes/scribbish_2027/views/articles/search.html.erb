@@ -1,0 +1,10 @@
+<%# Search results: what was searched for, then each post with its opening words %>
+<h2 class="title"><%= _('Search results for “%s”', params[:q].to_s.strip) %></h2>
+<% @articles.each do |article| -%>
+  <div class="search-result">
+    <h3><%= link_to_permalink article, article.title %></h3>
+    <p><%= search_excerpt(article) %></p>
+  </div>
+<% end -%>
+
+<%= paginate @articles, next_label: "#{_('Next page')} &raquo;", previous_label: "&laquo; #{_('Previous page')}" %>

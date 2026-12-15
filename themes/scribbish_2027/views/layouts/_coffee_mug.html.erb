@@ -1,0 +1,39 @@
+<%# The knocked-over mug on the desk. coffee.js lets you drag it around the
+    page spilling coffee; without JavaScript it is just a picture. Viewed
+    from above, lying on its side, mouth to the left. %>
+<div id="coffee-spot">
+  <div id="desk-mug" role="button" tabindex="0"
+       aria-label="<%= _('Coffee mug. Drag it, or use the arrow keys, to spill coffee on the page. Double-click or press Enter to refill.') %>">
+    <svg viewBox="-24 -40 160 132" width="145" height="120" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="mug-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3a5283"/>
+          <stop offset="0.35" stop-color="#2a3f69"/>
+          <stop offset="1" stop-color="#16223d"/>
+        </linearGradient>
+        <radialGradient id="mug-inside" cx="0.65" cy="0.5" r="0.6">
+          <stop offset="0" stop-color="#f4efe6"/>
+          <stop offset="0.7" stop-color="#ddd5c6"/>
+          <stop offset="1" stop-color="#b9ae9a"/>
+        </radialGradient>
+        <%# coffee.js lowers this as the mug empties: the level drops from the top %>
+        <clipPath id="mug-level">
+          <rect class="mug-level" x="-12" y="7" width="28" height="64"/>
+        </clipPath>
+        <filter id="mug-shadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="4"/>
+        </filter>
+      </defs>
+      <rect class="mug-shadow" x="4" y="8" width="118" height="78" rx="12" fill="#000" fill-opacity="0.22" filter="url(#mug-shadow)"/>
+      <path d="M26 4 C22 -38 96 -38 92 4" fill="none" stroke="#1b2a4b" stroke-width="13" stroke-linecap="round"/>
+      <path d="M26 4 C22 -38 96 -38 92 4" fill="none" stroke="#2f4673" stroke-width="7" stroke-linecap="round"/>
+      <rect x="0" y="0" width="118" height="78" rx="12" fill="url(#mug-body)"/>
+      <rect x="10" y="8" width="96" height="6" rx="3" fill="#fff" fill-opacity="0.18"/>
+      <ellipse cx="1" cy="39" rx="15" ry="39" fill="#e9e3d6" stroke="#1b2a4b" stroke-width="2"/>
+      <ellipse cx="2" cy="39" rx="10" ry="32" fill="url(#mug-inside)"/><%# the glazed inside, seen once the coffee is gone %>
+      <ellipse class="mug-coffee" cx="2" cy="39" rx="10" ry="32" fill="rgb(70,38,12)" clip-path="url(#mug-level)"/>
+      <ellipse cx="-1" cy="28" rx="3" ry="9" fill="#fff" fill-opacity="0.25"/>
+    </svg>
+  </div>
+  <p class="coffee-hint" aria-hidden="true">psst&hellip; drag the mug</p>
+</div>

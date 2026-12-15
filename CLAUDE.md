@@ -21,7 +21,7 @@ follow it, and do not cite it as current. Same for `metrics/overview.md` and
 ## Commands
 
 ```bash
-bundle exec rspec                      # 844 examples · ~30s · must stay at 0 failures
+bundle exec rspec                      # 914 examples · ~45s · must stay at 0 failures
 bundle exec rspec spec/models          # narrow while iterating
 RAILS_ENV=test bundle exec rake db:test:prepare   # after any schema change
 rubocop _1.93.0_                       # lint — match the version CI pins, see "CI" below

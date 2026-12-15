@@ -1,0 +1,253 @@
+/*--------------------------------------------------------------
+ Notebook paper - an ode to being a college professor.
+ The content area is a sheet of college-ruled paper lying on the
+ off-white desk. Each post's date and tags are red-pen notes in the
+ wide left margin, the way a marked-up handout looks.
+
+ The rules are drawn every var(--line), just under each line of
+ text's baseline. content.css sizes everything on the paper in
+ whole lines so text sits on them; notebook.js rounds code blocks,
+ images, tables and comment boxes up to whole lines.
+ --------------------------------------------------------------*/
+
+#content {
+	--margin-at: 104px;     /* the red margin line; the notes live left of it */
+	--red-pen: #c2352a;
+
+	--pad-left: calc(var(--margin-at) + 22px);
+	--pad-right: 2rem;
+
+	position: relative;
+	padding: var(--line) var(--pad-right) var(--line) var(--pad-left);
+	background-color: var(--paper);
+	background-image:
+		/* red margin line */
+		linear-gradient(to right,
+			transparent calc(var(--margin-at) - 1px),
+			var(--margin-line) calc(var(--margin-at) - 1px),
+			var(--margin-line) var(--margin-at),
+			transparent var(--margin-at)),
+		/* blue rules, 5px up from the bottom of each line box */
+		repeating-linear-gradient(to bottom,
+			transparent 0,
+			transparent calc(var(--line) - 5px),
+			var(--ruling) calc(var(--line) - 5px),
+			var(--ruling) calc(var(--line) - 4px),
+			transparent calc(var(--line) - 4px),
+			transparent var(--line));
+	background-size: 100% 100%, 100% var(--line);
+	background-repeat: no-repeat, repeat;
+	background-position: 0 0, 0 0;
+	border-radius: 2px;
+	box-shadow:
+		0 1px 2px rgba(80, 60, 30, 0.08),
+		0 10px 30px -12px rgba(80, 60, 30, 0.18);
+}
+
+/* Two strips of torn tape across the top corners, holding the sheet to the
+   desk. Same see-through tape as the sticky notes (--tape in application.css). */
+#content::before,
+#content::after {
+	content: "";
+	position: absolute;
+	top: 6px;
+	width: 7.5rem;
+	height: 1.6rem;
+	background: var(--tape);
+	pointer-events: none;
+	z-index: 1;
+}
+
+#content::before {
+	left: -2.1rem;
+	transform: rotate(-38deg);
+	clip-path: var(--tear-1);
+}
+
+#content::after {
+	right: -2.3rem;
+	width: 8rem;
+	transform: rotate(41deg);
+	clip-path: var(--tear-3);
+}
+
+/* Between posts the sheet is perforated, like a tear-off pad: a row of
+   small punched holes, edge to edge, with the desk showing through, and
+   a half-round bite where the line meets each edge of the paper. It takes
+   exactly one ruled line, with a blank line either side, so everything
+   after it still sits on the rules. */
+#content > .atomentry + .atomentry::before {
+	content: "";
+	display: block;
+	height: var(--line);
+	margin: calc(var(--line) * -1) calc(var(--pad-right) * -1) var(--line) calc(var(--pad-left) * -1);
+	background:
+		/* bites out of each edge */
+		radial-gradient(circle, var(--desk) 0 6.5px, rgba(90, 70, 40, 0.32) 7.1px, transparent 7.7px) left -8px center / 16px 16px no-repeat,
+		radial-gradient(circle, var(--desk) 0 6.5px, rgba(90, 70, 40, 0.32) 7.1px, transparent 7.7px) right -8px center / 16px 16px no-repeat,
+		/* the holes: desk colour through the paper, a faint shadowed rim */
+		radial-gradient(circle, var(--desk) 0 1.9px, rgba(90, 70, 40, 0.4) 2.3px, transparent 2.8px) 2px center / 8px 8px repeat-x,
+		/* the paper is scored along the holes */
+		linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(90, 70, 40, 0.12) calc(50% - 0.5px), rgba(90, 70, 40, 0.12) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+
+/*--------------------------------------------------------------
+ Margin notes. The note floats into the article's left padding with
+ a zero-width margin box, so it never pushes the text; the article
+ is a flow root, so a short post still grows to hold all its tags.
+ Every row is one --line tall, so the notes sit on the rules too.
+ --------------------------------------------------------------*/
+
+#content .atomentry { display: flow-root; }
+
+#content .margin-note {
+	--note-width: calc(var(--margin-at) - 14px);
+	--gutter: calc(var(--margin-at) + 22px);   /* matches #content's left padding */
+
+	float: left;
+	box-sizing: border-box;   /* margin box is exactly zero wide, so text is not nudged */
+	width: var(--note-width);
+	margin: 0 calc(var(--gutter) - var(--note-width)) 0 calc(-1 * var(--gutter));
+	padding-left: 6px;
+	font-family: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+	color: var(--red-pen);
+	line-height: var(--line);
+	text-align: center;
+}
+
+#content .margin-note abbr.published {
+	display: block;
+	text-decoration: none;
+	border: none;
+	cursor: default;
+}
+
+#content .margin-note .month,
+#content .margin-note .year {
+	display: block;
+	height: var(--line);
+	font-size: 1.3rem;
+	font-weight: 700;
+}
+
+#content .margin-note .month { text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* The day, circled twice in a hurry the way a grade gets circled */
+#content .margin-note .day {
+	position: relative;
+	display: block;
+	height: calc(var(--line) * 2);
+	line-height: calc(var(--line) * 2);
+	font-size: 2.1rem;
+	font-weight: 700;
+}
+
+#content .margin-note .day::before,
+#content .margin-note .day::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 50px;
+	height: 44px;
+	border: 2px solid var(--red-pen);
+	border-radius: 52% 46% 55% 44% / 50% 56% 44% 52%;
+	transform: translate(-50%, -50%) rotate(-8deg);
+	opacity: 0.85;
+	pointer-events: none;
+}
+
+#content .margin-note .day::after {
+	width: 54px;
+	height: 41px;
+	border-width: 1.5px;
+	border-radius: 46% 54% 42% 58% / 56% 44% 56% 44%;
+	transform: translate(-48%, -52%) rotate(5deg);
+	opacity: 0.55;
+}
+
+#content .margin-note .margin-tags {
+	list-style: none;
+	margin: 0;
+	padding: var(--line) 0 0;   /* one blank line between the date and the tags */
+}
+
+#content .margin-note .margin-tags li {
+	height: var(--line);
+	margin: 0;
+	padding: 0;
+	font-size: 1.25rem;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#content .margin-note .margin-tags li::before { content: "#"; opacity: 0.7; }
+
+#content .margin-note .margin-tags a:link,
+#content .margin-note .margin-tags a:visited {
+	color: var(--red-pen);
+	text-decoration: none;
+}
+
+#content .margin-note .margin-tags a:hover {
+	background: var(--highlight);
+	text-decoration: underline;
+	text-decoration-color: rgba(194, 53, 42, 0.4);
+}
+
+/* Phones: a narrow margin, so the notes become one red-pen line above the title */
+@media (max-width: 900px) {
+	#content {
+		--margin-at: 30px;
+		--pad-left: calc(var(--margin-at) + 12px);
+		--pad-right: 1rem;
+	}
+
+	#content::before,
+	#content::after { width: 4.5rem; height: 1.2rem; top: 2px; }
+	#content::before { left: -0.6rem; }
+	#content::after { right: -0.6rem; }
+
+	#content .margin-note {
+		float: none;
+		width: auto;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		height: var(--line);
+		overflow: hidden;
+		text-align: left;
+	}
+
+	#content .margin-note abbr.published { display: flex; gap: 0.3rem; align-items: center; }
+
+	#content .margin-note .month,
+	#content .margin-note .year,
+	#content .margin-note .day {
+		height: var(--line);
+		line-height: var(--line);
+		font-size: 1.25rem;
+	}
+
+	#content .margin-note .day { padding: 0 0.3rem; }
+	#content .margin-note .day::before { width: 30px; height: 24px; }
+	#content .margin-note .day::after { width: 32px; height: 22px; }
+
+	#content .margin-note .margin-tags { display: flex; gap: 0.6rem; padding: 0; overflow: hidden; }
+	#content .margin-note .margin-tags li { overflow: visible; }
+}
+
+@media print {
+	#content::before,
+	#content::after,
+	#content > .atomentry + .atomentry::before { display: none; }
+
+	#content {
+		background: none;
+		box-shadow: none;
+		padding: 0;
+	}
+}

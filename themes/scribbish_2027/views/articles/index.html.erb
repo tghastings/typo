@@ -1,0 +1,5 @@
+<%= render @articles %>
+
+<% content_for :pagination do %>
+  <%= paginate @articles %>
+<% end %>

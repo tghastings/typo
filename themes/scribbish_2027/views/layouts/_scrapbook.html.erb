@@ -1,0 +1,22 @@
+<%# A few of the latest Flickr photos, taped into the header like a scrapbook.
+    Each opens full size in the viewer below (scrapbook.js). -%>
+<% photos = sidebar.photos.first(5) -%>
+<% if photos.any? -%>
+<ul class="scrapbook" aria-label="<%= _('Recent photos') %>">
+  <% photos.each do |photo| -%>
+  <li>
+    <a class="snap" href="<%= sidebar.photo_link(photo) %>" data-full-src="<%= photo.url_m || photo.url_s || sidebar.photo_url(photo) %>" data-title="<%= photo.title %>">
+      <img src="<%= photo.url_q || sidebar.photo_url(photo) %>" alt="<%= photo.title %>" width="150" height="150" loading="lazy">
+      <span class="snap-caption" aria-hidden="true"><%= photo.title %></span>
+    </a>
+  </li>
+  <% end -%>
+</ul>
+<dialog id="scrapbook-viewer" aria-label="<%= _('Photo') %>">
+  <figure>
+    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+    <figcaption></figcaption>
+  </figure>
+  <form method="dialog"><button type="submit" aria-label="<%= _('Close') %>">&times;</button></form>
+</dialog>
+<% end -%>
