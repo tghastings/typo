@@ -1,0 +1,219 @@
+/*--------------------------------------------------------------
+ Paper toss (paper-toss.js): tear a post out of the notebook, it
+ crumples into a ball, throw it in the wire trash can.
+--------------------------------------------------------------*/
+
+#content .atomentry { position: relative; }
+
+/* The left margin of each post is the grip for tearing the page out. It
+   covers the margin from perforation to perforation; the margin note sits
+   above it, so its tags still click. The only sign of it is the cursor. */
+#content .atomentry .tear-grip {
+	position: absolute;
+	top: calc(var(--line) * -0.5);
+	bottom: calc(var(--line) * -1.5);
+	left: calc(var(--pad-left) * -1);
+	width: var(--margin-at);
+	cursor: grab;
+	touch-action: pan-y;
+}
+
+#content > .atomentry:first-child .tear-grip { top: calc(var(--line) * -1); }
+#content > .atomentry:last-of-type .tear-grip { bottom: calc(var(--line) * -1); }
+
+#content .margin-note { position: relative; z-index: 1; cursor: grab; }
+#content .margin-note a { cursor: pointer; }
+#content .margin-note abbr.published { cursor: inherit; }
+
+@media (min-width: 901px) {
+	#content .atomentry .tear-grip,
+	#content .margin-note { touch-action: none; }
+}
+
+/* While it is being torn the post itself is hidden (its perforation is
+   not: that stays on the pad) and two copies of the page sit over it: the
+   part still attached and the flap that has torn free. */
+#content .atomentry.is-peeling > * { visibility: hidden; }
+
+#content .torn-sheet {
+	position: absolute;
+	z-index: 45;
+	pointer-events: none;
+}
+
+#content .torn-stay,
+#content .torn-flap,
+#content .torn-page {
+	position: absolute;
+	inset: 0;
+}
+
+#content .torn-flap {
+	--lift: 0;
+	perspective: 2000px;
+	filter: drop-shadow(0 calc(var(--lift) * 18px) calc(var(--lift) * 22px) rgba(60, 40, 10, calc(var(--lift) * 0.4)));
+}
+
+/* each strip of the curl carries the whole chain of hinges before it */
+#content .torn-strip {
+	transform-origin: 0 0;
+	will-change: transform;
+}
+
+/* a strip turned further from the page catches less light */
+#content .torn-strip::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: rgb(60, 40, 10);
+	opacity: calc(var(--shade, 0) * 0.2);
+}
+
+#content .torn-page {
+	overflow: hidden;
+	background-color: var(--paper);
+	background-image:
+		linear-gradient(to right,
+			transparent calc(var(--margin-at) - 1px),
+			var(--margin-line) calc(var(--margin-at) - 1px),
+			var(--margin-line) var(--margin-at),
+			transparent var(--margin-at)),
+		repeating-linear-gradient(to bottom,
+			transparent 0,
+			transparent calc(var(--line) - 5px),
+			var(--ruling) calc(var(--line) - 5px),
+			var(--ruling) calc(var(--line) - 4px),
+			transparent calc(var(--line) - 4px),
+			transparent var(--line));
+	background-size: 100% 100%, 100% var(--line);
+	background-repeat: no-repeat, repeat;
+}
+
+/* Torn along a perforation, the edge keeps half of every hole: masked out
+   in the same 8px rhythm as the perforation itself. */
+#content .torn-page {
+	--holes-top: radial-gradient(circle at 50% 0, transparent 2.2px, #000 2.7px) 2px 0 / 8px 8px repeat-x;
+	--holes-bottom: radial-gradient(circle at 50% 100%, transparent 2.2px, #000 2.7px) 2px 100% / 8px 8px repeat-x;
+}
+
+#content .torn-page.holes-top {
+	-webkit-mask: var(--holes-top), linear-gradient(#000, #000) 0 8px / 100% calc(100% - 8px) no-repeat;
+	mask: var(--holes-top), linear-gradient(#000, #000) 0 8px / 100% calc(100% - 8px) no-repeat;
+}
+
+#content .torn-page.holes-bottom {
+	-webkit-mask: var(--holes-bottom), linear-gradient(#000, #000) 0 0 / 100% calc(100% - 8px) no-repeat;
+	mask: var(--holes-bottom), linear-gradient(#000, #000) 0 0 / 100% calc(100% - 8px) no-repeat;
+}
+
+#content .torn-page.holes-top.holes-bottom {
+	-webkit-mask: var(--holes-top), linear-gradient(#000, #000) 0 8px / 100% calc(100% - 16px) no-repeat, var(--holes-bottom);
+	mask: var(--holes-top), linear-gradient(#000, #000) 0 8px / 100% calc(100% - 16px) no-repeat, var(--holes-bottom);
+}
+
+/* The post closing up after the tear */
+#content .atomentry.is-tearing {
+	overflow: hidden;
+	transition: height 450ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#content .atomentry.is-torn > :not(.torn-gap) { display: none; }
+#content > .atomentry.is-torn::before { visibility: hidden; }   /* torn away with the page */
+
+/* What is left: a stub of ragged paper edge with the desk showing through */
+#content .atomentry .torn-gap {
+	height: var(--line);
+	margin: 0 calc(var(--pad-right) * -1) 0 calc(var(--pad-left) * -1);
+	background: var(--desk);
+	box-shadow: inset 0 2px 3px rgba(80, 60, 30, 0.18), inset 0 -2px 3px rgba(80, 60, 30, 0.18);
+}
+
+/* A ball of crumpled paper */
+.paper-ball {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 46;
+	width: 52px;
+	height: 52px;
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	filter: drop-shadow(1px 3px 2px rgba(60, 40, 10, 0.3));
+	will-change: transform;
+}
+
+.paper-ball svg { display: block; }
+.paper-ball.is-held { cursor: grabbing; filter: drop-shadow(3px 10px 6px rgba(60, 40, 10, 0.3)); }
+.paper-ball.is-in { z-index: 43; }   /* behind the front of the can */
+
+/* The wire trash can, bottom right, with the score on a scrap taped to it */
+#trash-can {
+	position: fixed;
+	right: 36px;
+	bottom: 0;
+	z-index: 44;
+	width: 96px;
+	height: 116px;
+	pointer-events: none;
+	animation: trash-arrive 450ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+#trash-can svg { display: block; }
+
+#trash-can .trash-score,
+#trash-can .trash-wind {
+	position: absolute;
+	left: 50%;
+	white-space: nowrap;
+	font-family: "Caveat", "Segoe Print", cursive;
+	font-weight: 700;
+	line-height: 1;
+	color: #2b2721;
+	transform: translateX(-50%) rotate(-3deg);
+}
+
+#trash-can .trash-score {
+	top: 46px;
+	padding: 0.15rem 0.45rem;
+	font-size: 1.2rem;
+	background: #fff27a;
+	box-shadow: 0 1px 2px rgba(60, 40, 10, 0.25);
+}
+
+/* the breeze for this throw, pencilled above the can */
+#trash-can .trash-wind {
+	top: -26px;
+	font-size: 1.05rem;
+	font-weight: 600;
+	color: var(--muted);
+}
+
+#trash-can.is-swish { animation: trash-swish 380ms ease; }
+#trash-can.is-rattle { animation: trash-rattle 260ms ease; }
+
+@keyframes trash-arrive {
+	from { transform: translateY(130px); }
+	to   { transform: none; }
+}
+
+@keyframes trash-swish {
+	40% { transform: scale(1.06, 0.94); }
+}
+
+@keyframes trash-rattle {
+	25% { transform: rotate(-2deg); }
+	75% { transform: rotate(1.5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#trash-can, #trash-can.is-swish, #trash-can.is-rattle { animation: none; }
+	#content .atomentry.is-tearing { transition: none; }
+}
+
+@media print {
+	#content .atomentry .tear-grip,
+	.paper-ball,
+	#trash-can { display: none; }
+}

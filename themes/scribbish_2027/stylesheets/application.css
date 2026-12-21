@@ -1,0 +1,134 @@
+/*--------------------------------------------------------------
+ Scribbish 2027 - application.css
+ Imports the other stylesheets and sets defaults for bare elements.
+ Structure and palette from the original Scribbish by packagethief;
+ type smoothed out into a warm, roomy sans.
+ --------------------------------------------------------------*/
+
+@import 'layout.css';
+@import 'header.css';
+@import 'content.css';
+@import 'code.css';
+@import 'notebook.css';
+@import 'sticky-notes.css';
+@import 'coffee.css';
+@import 'paper-toss.css';
+@import 'scrapbook.css';
+@import 'page-flags.css';
+@import 'cited-books.css';
+
+:root {
+	/* Palette: the original Scribbish burgundy on warm neutrals */
+	--accent: #930;
+	--accent-dark: #6e2600;
+	--ink: #1f1d1a;
+	--ink-soft: #3d3a35;
+	--muted: #75706a;
+	--faint: #a8a29a;
+	--rule: #e7e2d9;
+	--wash: #f4efe4;
+	--highlight: #fff1a8;
+
+	/* The desk and the sheet of notebook paper on it */
+	--desk: #f9f6ed;        /* the off-white from Scribbish 2026 */
+	--paper: #fffefa;
+	--ruling: #cddff0;      /* college-ruled blue */
+	--margin-line: #eca4a4;
+
+	/* Type. --line is the ruled-line spacing: everything on the paper
+	   is sized in whole lines so text sits on the rules. */
+	--font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+	--line: 28px;
+	--text: 1.125rem;       /* 18px body */
+	--text-sm: 0.9375rem;   /* 15px sidebar, meta */
+	--text-xs: 0.8125rem;   /* 13px fine print */
+	--leading: 1.55;
+	--leading-tight: 1.2;
+	--tracking-tight: -0.02em;
+
+	--radius: 6px;
+
+	/* Scotch tape: frosted and see-through, with faint long edges and a
+	   little shine. The ends are torn off the roll, never square: each
+	   --tear-N is a different ragged outline for clip-path. */
+	--tape:
+		linear-gradient(to bottom,
+			rgba(90, 80, 60, 0.16) 0 1px, transparent 1px calc(100% - 1px), rgba(90, 80, 60, 0.16) calc(100% - 1px)),
+		linear-gradient(100deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.4) 45%, rgba(255, 255, 255, 0) 60%),
+		rgba(222, 218, 205, 0.55);
+	--tear-1: polygon(3% 0, 97% 0, 99% 11%, 96% 23%, 100% 37%, 96.5% 49%, 99.5% 62%, 95.5% 76%, 99% 89%, 97% 100%,
+	                  2% 100%, 0 87%, 3% 73%, 0.5% 60%, 4% 46%, 1% 33%, 3.5% 20%, 0 9%);
+	--tear-2: polygon(1% 0, 96% 0, 100% 14%, 97% 27%, 99% 41%, 95% 55%, 98.5% 69%, 96% 82%, 100% 100%,
+	                  4% 100%, 1% 90%, 4.5% 77%, 0 64%, 3% 50%, 0.5% 38%, 4% 25%, 0 13%);
+	--tear-3: polygon(4% 0, 98% 0, 96% 9%, 100% 21%, 97% 35%, 99.5% 47%, 96% 60%, 100% 73%, 97% 87%, 99% 100%,
+	                  0 100%, 3% 86%, 0 71%, 2.5% 58%, 0 45%, 4% 31%, 1.5% 17%, 3.5% 0);
+}
+
+@media print {
+	#sidebar { display: none; }
+	#page { display: block; }
+	#content form.comments { display: none; }
+	#content pre { color: #000 !important; background: #eee !important; box-shadow: none !important; }
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	/* Nothing on this page should scroll sideways. The games keep inside the
+	   window themselves; this is the backstop if a spill or a flying page
+	   pokes past the edge. */
+	overflow-x: clip;
+}
+
+body {
+	background: var(--desk);
+	color: var(--ink);
+	font-family: var(--font-sans);
+	font-size: var(--text);
+	line-height: var(--leading);
+	font-optical-sizing: auto;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+	font-kerning: normal;
+}
+
+input,
+textarea,
+select,
+button {
+	font: inherit;
+	color: inherit;
+}
+
+abbr  { border: none; text-decoration: none; }
+cite  { font-style: normal; }
+a img { border: none; padding: 0; margin: 0; }
+img   { max-width: 100%; height: auto; }
+
+a:link,
+a:visited {
+	color: var(--accent);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+	text-decoration-color: rgba(153, 51, 0, 0.35);
+}
+
+/* The original inverted links to white-on-black; this keeps the
+   "something happens" feel with a highlighter instead. */
+a:hover,
+a:active {
+	color: var(--ink);
+	background: var(--highlight);
+	text-decoration-color: currentColor;
+}
+
+a:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+::selection { background: var(--highlight); color: var(--ink); }

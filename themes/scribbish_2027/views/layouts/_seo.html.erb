@@ -1,0 +1,26 @@
+<%# Who writes this and what the page is, for search engines and link previews (SeoHelper) -%>
+<% article = @article if @article.is_a?(Article) && @article.published_at -%>
+<% author = seo_person(article) -%>
+<% description = seo_description(article) -%>
+<% handle = seo_twitter_handle(author) -%>
+<meta name="author" content="<%= seo_person_name(author) %>">
+<meta property="og:site_name" content="<%= this_blog.blog_name %>">
+<meta property="og:type" content="<%= article ? 'article' : 'website' %>">
+<meta property="og:title" content="<%= article ? article.title : page_title %>">
+<meta property="og:url" content="<%= article ? article.permalink_url : "#{this_blog.base_url}#{request.path == '/' ? '' : request.path}" %>">
+<% if description -%>
+<meta property="og:description" content="<%= description %>">
+<% end -%>
+<% if article -%>
+<meta property="article:published_time" content="<%= article.published_at.iso8601 %>">
+<meta property="article:modified_time" content="<%= article.updated_at.iso8601 %>">
+<meta property="article:author" content="<%= this_blog.base_url %>">
+<% article.tags.map(&:display_name).sort.each do |tag_name| -%>
+<meta property="article:tag" content="<%= tag_name %>">
+<% end -%>
+<% end -%>
+<meta name="twitter:card" content="summary">
+<% if handle -%>
+<meta name="twitter:creator" content="<%= handle %>">
+<% end -%>
+<%= seo_json_ld(article) %>

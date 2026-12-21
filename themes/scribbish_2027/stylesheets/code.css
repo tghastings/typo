@@ -1,0 +1,233 @@
+/*--------------------------------------------------------------
+ Code - carried over from Scribbish 2026
+ Prism.js (Tomorrow theme, line numbers) recoloured dark blue,
+ plus the copy button added by /javascripts/prism-setup.js.
+ Changes from 2026: variable names mapped to this theme's, and
+ block margins set in whole ruled lines (see notebook.css).
+ --------------------------------------------------------------*/
+
+/* Inline code */
+#content code:not([class*="language-"]) {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--wash);
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius);
+}
+
+/* Code blocks without Prism.js (fallback) */
+#content pre:not([class*="language-"]):not(.line-numbers) {
+  background: var(--wash);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  margin: 0 0 calc(var(--line) / 2);
+  padding: 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  overflow-x: auto;
+}
+
+#content pre:not([class*="language-"]) code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Prism.js syntax highlighted code blocks - Dark Blue Theme */
+#content pre[class*="language-"],
+#content pre.line-numbers,
+#content pre:has(> code[class*="language-"]),
+pre[class*="language-"],
+pre.line-numbers,
+pre:has(> code[class*="language-"]) {
+  background: #0a0e1a !important;
+  color: #e2e8f0 !important;
+  font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', 'Consolas', monospace !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  margin: 0 0 calc(var(--line) / 2) !important;
+  padding: 5px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  overflow-x: visible !important;
+  white-space: pre-wrap !important;
+  word-wrap: break-word !important;
+  word-break: break-word !important;
+  tab-size: 2 !important;
+  position: relative !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Critical: Push code content to the right of line numbers */
+#content pre.line-numbers > code,
+#content pre[class*="language-"] > code,
+#content pre > code[class*="language-"],
+pre.line-numbers > code,
+pre[class*="language-"] > code,
+pre > code[class*="language-"] {
+  display: block !important;
+  padding-left: 38px !important;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+  padding-right: 5px !important;
+  background: none !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  font-family: inherit !important;
+}
+
+/* Line numbers - proper positioning */
+#content pre.line-numbers .line-numbers-rows,
+pre.line-numbers .line-numbers-rows,
+.line-numbers .line-numbers-rows {
+  position: absolute !important;
+  pointer-events: none !important;
+  top: 6px !important;
+  left: 5px !important;
+  width: 1.75em !important;
+  font-size: 100% !important;
+  line-height: 1.6 !important;
+  letter-spacing: -1px !important;
+  border-right: 1px solid #1e3a5f !important;
+  user-select: none !important;
+  padding-right: 0.1em !important;
+  text-align: right !important;
+  color: #4a6785 !important;
+  background: #0a0e1a !important;
+}
+
+/* Copy button for code blocks */
+.code-copy-btn {
+  position: absolute !important;
+  top: 0.5em !important;
+  right: 0.5em !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: none !important;
+  border-radius: 4px !important;
+  padding: 0.4em !important;
+  cursor: pointer !important;
+  opacity: 0;
+  transition: opacity 0.2s, background 0.2s;
+  color: #8899aa !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 100 !important;
+}
+
+pre:hover .code-copy-btn {
+  opacity: 1 !important;
+}
+
+pre {
+  overflow: visible !important;
+}
+
+.code-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.code-copy-btn.copied {
+  color: #4ade80;
+}
+
+/* Prism Tomorrow theme overrides for dark blue */
+#content .token.comment,
+#content .token.prolog,
+#content .token.doctype,
+#content .token.cdata,
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: #6b8a9e !important;
+  background: none !important;
+  font-style: italic;
+}
+
+#content .token.punctuation,
+.token.punctuation {
+  color: #8ba4b8 !important;
+  background: none !important;
+}
+
+#content .token.property,
+#content .token.tag,
+#content .token.boolean,
+#content .token.number,
+#content .token.constant,
+#content .token.symbol,
+#content .token.deleted,
+.token.property,
+.token.tag,
+.token.boolean,
+.token.number,
+.token.constant,
+.token.symbol,
+.token.deleted {
+  color: #ff7b72 !important;
+  background: none !important;
+}
+
+#content .token.selector,
+#content .token.attr-name,
+#content .token.string,
+#content .token.char,
+#content .token.builtin,
+#content .token.inserted,
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+  color: #7ee787 !important;
+  background: none !important;
+}
+
+#content .token.operator,
+#content .token.entity,
+#content .token.url,
+.token.operator,
+.token.entity,
+.token.url {
+  color: #79c0ff !important;
+  background: none !important;
+}
+
+#content .token.atrule,
+#content .token.attr-value,
+#content .token.keyword,
+.token.atrule,
+.token.attr-value,
+.token.keyword {
+  color: #ff7b72 !important;
+  background: none !important;
+}
+
+#content .token.function,
+#content .token.class-name,
+.token.function,
+.token.class-name {
+  color: #d2a8ff !important;
+  background: none !important;
+}
+
+#content .token.regex,
+#content .token.important,
+#content .token.variable,
+.token.regex,
+.token.important,
+.token.variable {
+  color: #ffa657 !important;
+  background: none !important;
+}
+
+/* Catch-all for any other tokens */
+#content [class*="token"],
+[class*="token"] {
+  background: none !important;
+}

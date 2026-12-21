@@ -56,8 +56,10 @@ class String
     # Tags for item
     s = s.gsub('%title%', item.title) if s =~ /(%title)/ && item.respond_to?(:title)
     if s =~ /(%excerpt%)/ && item.respond_to?(:body)
-      s = s.gsub('%excerpt%',
-                 (item.body || '').strip_html.slice(0, 160))
+      # Through the text filter first: posts are written in Markdown now, and
+      # stripping tags from the raw body left the Markdown in search results.
+      body = item.respond_to?(:html) ? item.html(:body).to_s : item.body.to_s
+      s = s.gsub('%excerpt%', body.strip_html.squish.slice(0, 160))
     end
     s = s.gsub('%description%', item.description) if s =~ /(%description%)/ && item.respond_to?(:description)
     s = s.gsub('%name%', item.name) if s =~ /(%name%)/ && item.respond_to?(:name)

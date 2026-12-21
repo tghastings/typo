@@ -4,7 +4,11 @@ module Localization
   @@l10s = { :default => {} }
   @@lang = :default
 
+  # The result is marked html_safe, so every argument is escaped first unless
+  # it is already safe (a link_to, say): a commenter's name or a search term
+  # substituted in raw would be injected into the page.
   def self._(string_to_localize, *args)
+    args = args.map { |a| a.is_a?(String) ? ERB::Util.html_escape(a) : a }
     translated = @@l10s[@@lang][string_to_localize]
     translated = string_to_localize if translated == "" or translated.nil?
 

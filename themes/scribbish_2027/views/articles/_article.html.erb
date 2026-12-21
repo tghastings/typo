@@ -1,0 +1,40 @@
+<div class="atomentry" id="article-<%= article.id %>">
+  <%# Red-pen notes in the paper's left margin: the circled date, then the tags %>
+  <aside class="margin-note">
+    <abbr class="published" title="<%= article.published_at.xmlschema %>">
+      <span class="month"><%= article.published_at.strftime('%b') %></span>
+      <span class="day"><%= article.published_at.day %></span>
+      <span class="year"><%= article.published_at.year %></span>
+    </abbr>
+    <% unless article.tags.empty? -%>
+    <ul class="margin-tags">
+      <% article.tags.sort_by(&:display_name).each do |tag| -%>
+      <li><%= link_to tag.display_name, tag.permalink_url, rel: 'tag', title: tag.display_name %></li>
+      <% end -%>
+    </ul>
+    <% end -%>
+  </aside>
+
+  <h2 class="title">
+    <%= (controller.action_name.include? 'permalink') ? article.title : link_to_permalink(article,article.title) %>
+    <%= content_tag(:span, article.published_comments.size, :class => 'comment_count') if article.published_comments.size > 0 %>
+  </h2>
+
+  <div class="content">
+    <%= render 'articles/protected_article_content', { :article => article } %>
+  </div>
+
+  <ul class="meta">
+    <%= content_tag(:li, category_links(article).html_safe, :class => 'categories') unless article.categories.empty? %>
+    <li><%= _("Meta") %>
+      <%= trackbacks_link(article) << ',' if article.allow_pings? %>
+      <%= comments_link(article) << ',' if article.allow_comments? %>
+      <a href="<%= article.permalink_url %>" rel="bookmark"><%=_("permalink")%></a>,
+      <a href="<%= @auto_discovery_url_rss %>">rss</a>,
+      <a href="<%= @auto_discovery_url_atom %>">atom</a>
+    </li>
+  </ul>
+
+  <%# The margin is a grip: drag it to tear this page out along the perforations (paper-toss.js) %>
+  <span class="tear-grip" aria-hidden="true"></span>
+</div>

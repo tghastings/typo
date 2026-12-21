@@ -1,0 +1,141 @@
+/*--------------------------------------------------------------
+ The coffee game. A knocked-over tumbler sits in a puddle on the desk
+ below the sticky notes; coffee.js lets you drag it around the page
+ spilling coffee everywhere. Without JavaScript it is a picture.
+
+ Layers, bottom to top: desk, paper and notes, spilled coffee
+ (#coffee-layer), drops in flight (#coffee-air), the mug.
+ --------------------------------------------------------------*/
+
+#coffee-spot {
+	position: relative;
+	width: 272px;
+	max-width: 100%;
+	aspect-ratio: 300 / 220;
+	margin-top: 2.5rem;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 220' width='300' height='220'%3E%3Cdefs%3E%3Cfilter id='spill' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.025' numOctaves='2' seed='11'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='14'/%3E%3CfeGaussianBlur stdDeviation='0.5'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23spill)'%3E%3Cpath d='M122 98 C92 78 50 84 34 108 C18 132 34 168 72 172 C98 175 112 190 146 186 C176 183 188 168 170 156 C154 146 136 150 128 136 Z' fill='rgb(96,52,18)' fill-opacity='0.62' stroke='rgb(70,36,10)' stroke-opacity='0.5' stroke-width='3'/%3E%3Ccircle cx='26' cy='160' r='6' fill='rgb(112,64,24)' fill-opacity='0.45'/%3E%3Ccircle cx='196' cy='188' r='4' fill='rgb(112,64,24)' fill-opacity='0.4'/%3E%3Ccircle cx='60' cy='70' r='3.5' fill='rgb(112,64,24)' fill-opacity='0.35'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
+	transform: rotate(-6deg);
+}
+
+/* The tumbler's geometry is mirrored in coffee.js (ORIGIN, LIP): the
+   rotation centre is the middle of its body. */
+#desk-mug {
+	position: absolute;
+	left: 100px;
+	top: 40px;
+	width: 145px;
+	height: 120px;
+	transform-origin: 75.3px 71.6px;
+	transform: rotate(-18deg);
+	cursor: grab;
+	touch-action: none;            /* the browser must not scroll or zoom while you drag it */
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+	border-radius: 14px;
+}
+
+#desk-mug svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+#desk-mug:hover { filter: brightness(1.08); }
+
+#desk-mug:focus { outline: none; }
+#desk-mug:focus-visible { outline: 2px dashed var(--accent); outline-offset: 4px; }
+
+/* Once picked up it leaves the sidebar and moves over the page */
+#desk-mug.is-loose {
+	position: absolute;
+	z-index: 40;
+	margin: 0;
+}
+
+#desk-mug.is-dragging { cursor: grabbing; }
+#desk-mug.is-dragging .mug-shadow { transform: translate(6px, 12px); opacity: 0.8; }
+
+.coffee-hint {
+	position: absolute;
+	left: 6%;
+	bottom: -0.4rem;
+	margin: 0;
+	font-family: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+	font-size: 1.05rem;           /* small and pencil-grey, so it does not compete with the posts */
+	font-weight: 700;
+	color: var(--muted);
+	transform: rotate(4deg);
+	pointer-events: none;
+	transition: opacity 300ms ease;
+}
+
+#coffee-spot.is-played .coffee-hint { opacity: 0; }
+
+/* Spilled coffee: strips of canvas over the page that ignore the
+   pointer, so links under a stain still work. The layer covers exactly
+   the page and clips the strips to it: a strip reaching past the end of
+   a short page would otherwise make the page taller. */
+#coffee-layer {
+	position: absolute;
+	inset: 0;
+	z-index: 30;
+	overflow: clip;
+	pointer-events: none;
+}
+
+#coffee-layer canvas { position: absolute; left: 0; }
+
+#coffee-air {
+	position: fixed;
+	inset: 0;
+	z-index: 35;
+	pointer-events: none;
+}
+
+/* The score, on a little sticky note in the corner */
+#coffee-score {
+	position: fixed;
+	left: 1rem;
+	bottom: 1rem;
+	z-index: 45;
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.55rem 0.8rem 0.55rem 0.9rem;
+	background: #fff27a;
+	color: #2b2721;
+	font-size: var(--text-sm);
+	box-shadow: 0 1px 2px rgba(60, 40, 10, 0.12), 0 6px 14px -6px rgba(60, 40, 10, 0.4);
+	transform: rotate(-1.5deg);
+}
+
+#coffee-score[hidden] { display: none; }
+
+#coffee-score strong {
+	font-family: "Caveat", "Segoe Print", cursive;
+	font-size: 1.45rem;
+	line-height: 1;
+}
+
+#coffee-score button {
+	font: inherit;
+	font-weight: 600;
+	color: #7a2a00;
+	background: rgba(255, 255, 255, 0.55);
+	border: 1px solid rgba(122, 42, 0, 0.3);
+	border-radius: 4px;
+	padding: 0.15rem 0.55rem;
+	cursor: pointer;
+}
+
+#coffee-score button:hover { background: #fff; }
+
+/* No room for the game beside a phone-width column */
+@media (max-width: 900px) {
+	#coffee-spot { display: none; }
+}
+
+@media print {
+	#coffee-spot,
+	#coffee-layer,
+	#coffee-air,
+	#coffee-score,
+	#desk-mug { display: none !important; }
+}
